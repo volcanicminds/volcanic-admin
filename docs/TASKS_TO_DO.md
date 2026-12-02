@@ -1,0 +1,62 @@
+# volcanic-admin, operational plan
+
+Last updated: 2 December 2026, plan created.
+
+## Context
+
+`@volcanicminds/admin` 5.0.0 on branch `v5`, not published (npm `latest` is 0.4.2). The items
+shared by the four packages (publication on npm, the fate of `main`) live in volcanic-backend's
+`docs/TASKS_TO_DO.md`, items 1.1 and 1.2. Phase 2 holds engine ideas: candidates, unordered,
+none committed until it is started. An idea that concerns a single consuming project belongs to
+that project, not here.
+
+### Decisions taken
+
+- Publication on npm is all four packages together, or none (2 December 2026).
+
+## Phase 1, maintenance
+
+- [ ] **1.1 Development majors.** TypeScript 7 (here `~5.7.2`, on npm 7.0.2), ESLint 10
+  (`^9.17.0`, 10.16.0), `globals` 17 (`^15.14.0`, 17.15.0), Vite 8 (`^6.0.7`, 8.4.1), Vitest 5
+  (`^3.2.7`, 5.1.2); versions read on npm on 2 December 2026. Verification: lint, tests, the
+  library and demo builds and publint green, and the demo observed in the browser.
+- [ ] **1.2 Runtime majors.** React 19 (`^18.3.1`, 19.3.1), Refine 5 (`^4.57.0`, 5.0.12), Tailwind 4
+  (`^3.4.17`, 4.3.5). Each changes what consumers install, so the cheapest moment is before 1.1 of
+  the backend plan. Verification: the same checks as 1.1, plus the sample's admin observed in the
+  browser at every viewport and theme.
+
+## Phase 2, ideas
+
+- [ ] **2.1 Compact user identity in the topbar.** `firstName` and the abbreviated last name
+  (`Mario R.`) instead of the full name. Verification: the topbar in the browser.
+- [ ] **2.2 Per-list count chip in the sidebar.** The total of records next to each resource,
+  refreshed when its list opens, only if the count is cheap. Verification: the chip in the
+  browser matches the list total after a create and a delete.
+- [ ] **2.3 Always-edit detail mode.** An opt-in where a resource has no read-only `show` view and
+  `…/edit/:id` is the only detail screen. Verification: a resource with the option opens its rows
+  in edit, one without keeps `show`.
+- [ ] **2.4 Per-field help tooltip.** An info icon next to a label that reveals the field's
+  explanation, beside the inline `help` text. Verification: keyboard and pointer open it in the
+  browser.
+- [ ] **2.5 Translated screens.** The account, forgot-password and reset-password views, the
+  fallback toasts of a failed action, the message of a field with no widget and Refine's own
+  notifications (no `i18nProvider` is passed to Refine) are English literals. Verification: with
+  the Italian dictionary, none of them shows English in the browser.
+- [ ] **2.6 Saveable column filters.** Column filters with named presets in `localStorage`.
+  Verification: a saved preset survives a reload and applies in one click.
+- [ ] **2.7 Dashboard widgets.** Chart and stat widgets that compose a landing dashboard from the
+  manifest, where today dashboards are hand-built pages. Verification: a dashboard declared
+  without custom code renders in the browser.
+- [ ] **2.8 Activity and audit log.** Optional generated tables for activity and change logs.
+  Verification: a change made in the admin appears in the log with who and when.
+- [ ] **2.9 Hide the capabilities a widget already drives.** The upload and attachment routes an
+  image widget calls appear as row actions too, and consumers exclude them by hand.
+  Verification: a resource with an image widget shows no upload row action without exclusions.
+- [ ] **2.10 Status transitions declared once.** A block naming the status field and its
+  transitions generates the row and bulk actions with their `visibleWhen`, in place of method,
+  path, roles and enum repeated on every resource; the `status-workflow` component of
+  `docs/ARCHITECTURE.md` does not exist. Verification: publish and archive on a
+  sample resource from the block alone.
+- [ ] **2.11 File widget.** The `file` type falls to a placeholder (`src/ui/widgets/inputs.tsx`):
+  upload, a list with name, type and download link, a read-only fallback for media the browser
+  cannot preview (HEIC). Verification: upload, list and download observed in the browser.
