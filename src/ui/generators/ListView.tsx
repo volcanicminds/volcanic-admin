@@ -103,7 +103,7 @@ export function ListView({ model }: { model: ResourceModel }) {
   // narrower filter): fall back to the last page that exists.
   useEffect(() => {
     if (!isLoading && page > pageCount) setPage(pageCount)
-  }, [isLoading, page, pageCount])
+  }, [isLoading, page, pageCount, setPage])
 
   const toggleSort = (field: string) => {
     const cur = sorters.find((s) => s.field === field)

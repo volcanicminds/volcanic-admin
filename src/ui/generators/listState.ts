@@ -10,7 +10,7 @@
  *
  * Durable preferences (layout, page size) stay in `localStorage`, see ListView.
  */
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import type { CrudSorting } from '@refinedev/core'
 import type { ResourceModel } from '@/engine'
 import type { FilterDraft } from './FilterBar'
@@ -113,14 +113,17 @@ export function useListState(model: ResourceModel): ListStateApi {
     save(name, state)
   }, [name, owner, state])
 
-  const patch = (p: Partial<ListUiState>) => setState((prev) => ({ ...prev, ...p }))
+  // Stable across renders, as React's own setters are: effects list them without running again.
+  const setters = useMemo(() => {
+    const patch = (p: Partial<ListUiState>) => setState((prev) => ({ ...prev, ...p }))
+    return {
+      setPage: (page: number) => patch({ page }),
+      // Any change to what is being asked of the server invalidates the page.
+      setSearch: (search: string) => patch({ search, page: 1 }),
+      setSorters: (sorters: CrudSorting) => patch({ sorters, page: 1 }),
+      setFilters: (filters: FilterDraft) => patch({ filters, page: 1 })
+    }
+  }, [])
 
-  return {
-    state: current,
-    setPage: (page) => patch({ page }),
-    // Any change to what is being asked of the server invalidates the page.
-    setSearch: (search) => patch({ search, page: 1 }),
-    setSorters: (sorters) => patch({ sorters, page: 1 }),
-    setFilters: (filters) => patch({ filters, page: 1 })
-  }
+  return { state: current, ...setters }
 }
