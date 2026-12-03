@@ -75,7 +75,9 @@ const LIGHT = {
   '--muted-foreground': '240 3.8% 44%',
   '--accent': '240 4.8% 95.9%',
   '--accent-foreground': '240 5.9% 10%',
-  '--destructive': '0 72% 51%',
+  // 45% keeps 4.5:1 as text on --muted and on its own /10 tint (5.29, 4.94), and under white text
+  // on hover's /90 (4.86); 51% gives 4.36, 4.11 and 4.10.
+  '--destructive': '0 72% 45%',
   '--destructive-foreground': '0 0% 98%',
   '--border': '240 5.9% 90%',
   '--input': '240 5.9% 90%',
@@ -102,8 +104,10 @@ const DARK = {
   '--muted-foreground': '240 5% 64.9%',
   '--accent': '240 3.7% 15.9%',
   '--accent-foreground': '0 0% 98%',
-  '--destructive': '0 62.8% 45%',
-  '--destructive-foreground': '0 0% 98%',
+  // Bright as the ember, for the same reason: as text it needs 4.5:1 on --background, --card and
+  // --muted (7.24, 7.04, 5.42), which no red under white text reaches; so it carries dark text.
+  '--destructive': '0 91% 71%',
+  '--destructive-foreground': '240 10% 3.9%',
   '--border': '240 3.7% 15.9%',
   '--input': '240 3.7% 15.9%',
   '--ring': '24 95% 53%'
