@@ -955,7 +955,10 @@ Theme (`AdminTheme`): tokens injected as CSS variables at `:root`; colors are HS
 The light, dark or system preference is stored per device (`localStorage` key
 `volcanic.admin.theme`) by `ThemeProvider`, which toggles `.dark` on `<html>`. The default
 `primary` is deeper in light (`22 92% 36%`, white text on it) than in dark (`24 95% 53%`, dark
-text on it): both keep 4.5:1 for the button label and for `primary` used as text.
+text on it): both keep 4.5:1 for the button label and for `primary` used as text. The default
+`destructive` follows the same rule (`0 72% 45%` with white text in light, `0 91% 71%` with dark
+text in dark): 4.5:1 as text on `background`, `card`, `muted` and its own `/10` tint, and for the
+label of a destructive button, hover's `/90` included; `test/preset.test.ts` checks every pair.
 
 Below 768 px the sidebar column is hidden and a menu button in the topbar opens it as a drawer
 (focus trapped, Escape and a link close it). The main area's padding is the `--page-padding`
