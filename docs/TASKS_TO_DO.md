@@ -1,6 +1,6 @@
 # volcanic-admin, operational plan
 
-Last updated: 2 December 2026, plan created.
+Last updated: 28 December 2026, phase 3 from the code review; 2 December 2026, plan created.
 
 ## Context
 
@@ -60,3 +60,20 @@ that project, not here.
 - [ ] **2.11 File widget.** The `file` type falls to a placeholder (`src/ui/widgets/inputs.tsx`):
   upload, a list with name, type and download link, a read-only fallback for media the browser
   cannot preview (HEIC). Verification: upload, list and download observed in the browser.
+
+## Phase 3, code review
+
+The codes after each step (`AUTH-4`, `SAMPLE-16`) are those of the code review of 28 December 2026.
+An item closes when the proof script gives the opposite outcome, the case is a test of the package
+and the documentation states the rule. Each step names the defect it removes.
+
+- [ ] **3.1 Console side of the backend changes, and dependencies.** The console follows the
+  external sign-in contract and reopens a detail page with fresh state. Verification: lint, tests
+  and the builds green, the sign-in observed in the browser.
+  - [ ] AUTH-4: the return from an external provider carries a one-time `returnCode`, sent back with
+    the next step.
+  - [ ] SAMPLE-16: a custom detail page is mounted again when the record id changes.
+  - [ ] PKG-6: Dependencies with known vulnerabilities (`vite`, `react-router`, `papaparse`) at
+    their fixed versions.
+  - [ ] PKG-11: `SECURITY.md` and, where missing, `LICENSE`.
+  - [ ] PKG-13: `@types/node` at the major of the required engine.
