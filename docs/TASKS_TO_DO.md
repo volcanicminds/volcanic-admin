@@ -1,6 +1,6 @@
 # volcanic-admin, operational plan
 
-Last updated: 30 December 2026, 2.1, 2.2, 2.3, 2.4, 2.5, 3.1, 3.2 and 3.3 closed, 1.1 done but for TypeScript 7; 28 December 2026, phase 3 from the code review; 2 December 2026, plan created.
+Last updated: 30 December 2026, 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 3.1, 3.2 and 3.3 closed, 1.1 done but for TypeScript 7; 28 December 2026, phase 3 from the code review; 2 December 2026, plan created.
 
 ## Context
 
@@ -68,8 +68,12 @@ that project, not here.
     a console that cannot start, which keeps the technical detail under the words. In Chrome, in
     Italian: save and delete toasts, account, forgot and reset password, and the page without a
     backend show no English besides that detail. 432 tests.
-- [ ] **2.6 Saveable column filters.** Column filters with named presets in `localStorage`.
+- [x] **2.6 Saveable column filters.** Column filters with named presets in `localStorage`.
   Verification: a saved preset survives a reload and applies in one click.
+  - 30 December 2026: the Filters dialog names the filters in force, and each saved one is a chip in
+    the toolbar; kept per device, resource and tenant (`src/ui/generators/presets.ts`). In Chrome:
+    saved, page reloaded with the session state cleared, one click left the one draft vehicle out of
+    five; removal takes chip and stored entry away. 438 tests.
 - [ ] **2.7 Dashboard widgets.** Chart and stat widgets that compose a landing dashboard from the
   manifest, where today dashboards are hand-built pages. Verification: a dashboard declared
   without custom code renders in the browser.

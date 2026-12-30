@@ -849,6 +849,11 @@ Source: `src/ui/generators/FilterBar.tsx`, `ListView.tsx`. A field opts into fil
 | `boolean` | any, yes, no | `eq` |
 | `integer`, `number`, `date`, `datetime` | min and max | `ge`, `le` |
 
+Saved filters (`FilterPresets.tsx`, `presets.ts`): the dialog names the filters in force; each saved
+one is a chip in the toolbar, applied with one click and taken off with a second. Stored per device,
+resource and tenant (`localStorage`, `volcanic.admin.list.<resource>.presets[.<tenant>]`); filters on
+fields the manifest no longer has are dropped, a name saved again (any case) is replaced.
+
 Sort: `list.sort` (or the sortable fields) drives a "sort by" select with an asc and desc toggle;
 `defaultSort` seeds it. Search: `resource.search.fields` enables the global search box (section 14).
 

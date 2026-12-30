@@ -4,8 +4,10 @@
  *   - enum / relation → multi-select (operator `in`)
  *   - boolean         → any / yes / no (operator `eq`)
  *   - number / date   → min/max range (operators `gte`/`lte`)
- * Changes apply live; a badge shows the active filter count.
+ * Changes apply live; a badge shows the active filter count. The filters in force can be saved
+ * under a name (`FilterPresets.tsx`).
  */
+import type { ReactNode } from 'react'
 import { useList } from '@refinedev/core'
 import type { CrudFilter, CrudFilters, LogicalFilter } from '@refinedev/core'
 import { Filter } from 'lucide-react'
@@ -63,20 +65,9 @@ export function toCrudFilters(model: ResourceModel, draft: FilterDraft): CrudFil
   return out
 }
 
-export function countActiveFilters(model: ResourceModel, draft: FilterDraft): number {
-  return Object.keys(draft).filter((name) => {
-    const f = model.field(name)
-    if (!f) return false
-    const v = draft[name]
-    const kind = kindOf(f)
-    if (kind === 'relation' || kind === 'multi') return Array.isArray(v) && v.length > 0
-    if (kind === 'bool') return v === 'true' || v === 'false'
-    if (kind === 'range') {
-      const r = (v ?? {}) as { min?: string; max?: string }
-      return (r.min != null && r.min !== '') || (r.max != null && r.max !== '')
-    }
-    return false
-  }).length
+/** The entries of a draft that filter something: a cleared range or an emptied list leaves its key behind. */
+export function activeFilters(model: ResourceModel, draft: FilterDraft): FilterDraft {
+  return Object.fromEntries(Object.entries(draft).filter(([name, v]) => toCrudFilters(model, { [name]: v }).length > 0))
 }
 
 function fieldLabel(model: ResourceModel, f: ResolvedField, t: Translate) {
@@ -175,16 +166,19 @@ export function FilterBar({
   model,
   draft,
   setDraft,
+  children,
   t
 }: {
   model: ResourceModel
   draft: FilterDraft
   setDraft: (d: FilterDraft) => void
+  /** Drawn under the fields, in the same dialog. */
+  children?: ReactNode
   t: Translate
 }) {
   const fields = model.filterFields.filter((f) => kindOf(f))
   if (fields.length === 0) return null
-  const active = countActiveFilters(model, draft)
+  const active = Object.keys(activeFilters(model, draft)).length
 
   const toggleMulti = (name: string, v: string) => {
     const cur: string[] = Array.isArray(draft[name]) ? (draft[name] as string[]) : []
@@ -280,6 +274,7 @@ export function FilterBar({
               </div>
             )
           })}
+          {children}
         </div>
 
         <DialogFooter>

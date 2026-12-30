@@ -392,6 +392,10 @@ it is `{}`, still sent, as a route with a body schema refuses a request without 
   **AND**. Operator UI by type: enum/relation → multi-select `IN`; boolean →
   Yes/No/All (`eq`); number/date → range min–max (`ge`/`le`). Restrict offered
   operators with `field.operators`.
+- **Saved filters**: the dialog keeps the filters in force under a name, and each saved one is a
+  chip beside the Filters button that applies with one click (a second click takes it off). They
+  live on the device (`localStorage`, `volcanic.admin.list.<resource>.presets`, with the tenant
+  appended where there is one); a filter on a field the manifest no longer has is dropped.
 - **Sort**: `list.sort` drives a "sort by" select + a ↑/↓ direction icon button.
   Absent → the sortable fields (`field.sortable`).
 - **Search**: `search.fields` enables a global OR search box.
@@ -546,7 +550,8 @@ locales: `test/engine/i18n.test.ts` reads the sources and fails on a missing one
   `selectRow`, `clearSelection`), `state.*` (`loading`, `empty`), `form.saveError`,
   `validation.*` (`required`, `pattern`), `nav.account`.
 - `badge.featured`, `upload.*`, `sort.*` (`by`, `asc`, `desc`, `clear`),
-  `filter.*` (`title`, `clear`, `any`, `yes`, `no`, `min`, `max`).
+  `filter.*` (`title`, `clear`, `any`, `yes`, `no`, `min`, `max`, `presets`,
+  `preset.name`, `preset.save`, `preset.remove`).
 
 ---
 

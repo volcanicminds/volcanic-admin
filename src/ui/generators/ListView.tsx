@@ -32,6 +32,8 @@ import { ListTable } from './ListTable'
 import { ListCards } from './ListCards'
 import { ListIO } from './ListIO'
 import { FilterBar, toCrudFilters } from './FilterBar'
+import { PresetChips, PresetEditor } from './FilterPresets'
+import { useFilterPresets } from './presets'
 import { useListState } from './listState'
 import { PAGE_BAR } from './layout'
 import { BulkActions, CollectionActions, bulkActionsOf } from '../actions/ActionButtons'
@@ -66,6 +68,8 @@ export function ListView({ model }: { model: ResourceModel }) {
   const list = useListState(model)
   const { page, search: appliedSearch, sorters, filters: filterDraft } = list.state
   const { setPage, setSorters, setFilters: setFilterDraft } = list
+
+  const presets = useFilterPresets(model)
 
   const choosePageSize = (n: number) => {
     setPageSize(n)
@@ -240,7 +244,10 @@ export function ListView({ model }: { model: ResourceModel }) {
               </Button>
             </form>
           )}
-          <FilterBar model={model} draft={filterDraft} setDraft={setFilterDraft} t={t} />
+          <FilterBar model={model} draft={filterDraft} setDraft={setFilterDraft} t={t}>
+            <PresetEditor model={model} draft={filterDraft} api={presets} t={t} />
+          </FilterBar>
+          <PresetChips model={model} draft={filterDraft} setDraft={setFilterDraft} api={presets} t={t} />
           {sortFields.length > 0 && (
             <div className="flex items-center gap-1">
               <Select

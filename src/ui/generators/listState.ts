@@ -8,7 +8,8 @@
  * routes, so without this the component instance (and its state) is reused —
  * that is how a filter set on one list showed up on the next one.
  *
- * Durable preferences (layout, page size) stay in `localStorage`, see ListView.
+ * Durable preferences (layout, page size, saved filters) stay in `localStorage`, see ListView and
+ * `presets.ts`.
  */
 import { useEffect, useMemo, useState } from 'react'
 import type { CrudSorting } from '@refinedev/core'
@@ -35,6 +36,12 @@ function defaultState(model: ResourceModel): ListUiState {
   }
 }
 
+/** The stored filters whose field the manifest still has. */
+export function knownFilters(model: ResourceModel, raw: unknown): FilterDraft {
+  if (!raw || typeof raw !== 'object') return {}
+  return Object.fromEntries(Object.entries(raw).filter(([name]) => model.field(name)))
+}
+
 /**
  * Keep only what still makes sense for the current manifest — a stored sort or
  * filter on a field that no longer exists would silently break the query.
@@ -56,14 +63,7 @@ function sanitize(model: ResourceModel, raw: unknown): ListUiState | null {
       })
     : []
 
-  const filters: FilterDraft = {}
-  if (o.filters && typeof o.filters === 'object') {
-    for (const [name, v] of Object.entries(o.filters as Record<string, unknown>)) {
-      if (model.field(name)) filters[name] = v
-    }
-  }
-
-  return { page, search, sorters, filters }
+  return { page, search, sorters, filters: knownFilters(model, o.filters) }
 }
 
 function load(model: ResourceModel): ListUiState {
