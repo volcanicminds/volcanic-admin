@@ -11,6 +11,7 @@ import { toast } from 'sonner'
 import { ArrowLeft, X, Save, AlertCircle } from 'lucide-react'
 import { Button } from '@/ui/components/ui/button'
 import { Label } from '@/ui/components/ui/label'
+import { FieldHint } from '@/ui/components/FieldHint'
 import { Card, CardContent, CardHeader, CardTitle } from '@/ui/components/ui/card'
 import { UnsavedChangesGuard } from '@/ui/components/UnsavedChangesGuard'
 import { useT, interpolatePath } from '@/engine'
@@ -275,17 +276,23 @@ export function AutoForm({ model, action, id, redirect = 'list', title }: AutoFo
               </CardHeader>
             )}
             <CardContent className={`${sectionGridClass(cols)} pt-6`}>
-              {section.fields.map((field) => (
-                <div key={field.name} className={fieldSpanClass(field, cols)}>
-                  <Label id={`${formId}${field.name}-label`} htmlFor={`${formId}${field.name}`} className="mb-1.5 block">
-                    {t(field.label ?? `field.${model.spec.name}.${field.name}`)}
-                    {!field.readOnly && (field.required || field.validation?.required) && (
-                      <span className="ml-0.5 text-destructive">*</span>
-                    )}
-                  </Label>
-                  <FieldInput id={`${formId}${field.name}`} field={field} control={control} t={t} />
-                </div>
-              ))}
+              {section.fields.map((field) => {
+                const label = t(field.label ?? `field.${model.spec.name}.${field.name}`)
+                return (
+                  <div key={field.name} className={fieldSpanClass(field, cols)}>
+                    <div className="mb-1.5 flex items-center gap-1">
+                      <Label id={`${formId}${field.name}-label`} htmlFor={`${formId}${field.name}`}>
+                        {label}
+                        {!field.readOnly && (field.required || field.validation?.required) && (
+                          <span className="ml-0.5 text-destructive">*</span>
+                        )}
+                      </Label>
+                      {field.hint && <FieldHint hint={field.hint} label={label} className="-my-1.5" />}
+                    </div>
+                    <FieldInput id={`${formId}${field.name}`} field={field} control={control} t={t} />
+                  </div>
+                )
+              })}
             </CardContent>
           </Card>
           )

@@ -286,6 +286,7 @@ shared by every view. Presentation and ordering are NOT here; they live in the
 | `nullable` | `boolean` | |
 | `default` | `unknown` | Create-form default value. |
 | `help` | i18n key | Helper text under the input. |
+| `hint` | i18n key | A longer explanation behind an info icon beside the label, in the form and in the show view. It opens with the pointer, the keyboard focus or a tap, and Escape closes it. Keep what is needed to fill the field in `help`, which is always in sight. |
 | `enum` | `EnumOption[]` | Inline options (alternative to `enumRef`). |
 | `enumRef` | `string` | Reference a shared enum in `Manifest.enums`. |
 | `multiple` | `boolean` | The value holds several enum values (an array column such as Postgres `text[]`): one badge per value, filtered with `overlap` instead of `in`. The backend describes every list of strings this way, with options only when its items declare an `enum`. With no `form.widget`, the form uses `multiselect` when there are options and `tags` (values typed one by one) when there are none; an open list has no filter facet, since it has nothing to tick. See §7.1. |

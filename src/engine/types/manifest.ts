@@ -610,7 +610,10 @@ export interface FieldSpec {
   form?: { visibleOn?: 'create' | 'edit' }
   nullable?: boolean
   default?: unknown
+  /** Text always drawn under the input. */
   help?: I18nKey
+  /** A longer explanation, behind an info icon beside the label of the form and of the detail. */
+  hint?: I18nKey
   /** Inline enum options (alternative to enumRef). */
   enum?: EnumOption[]
   /** Reference to a shared enum in Manifest.enums. */

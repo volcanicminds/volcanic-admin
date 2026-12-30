@@ -525,7 +525,8 @@ screen, `bulk` on the selection through `deleteMany`.
 | Property | Type | Notes |
 |---|---|---|
 | `name`, `type` | `string`, `FieldType` | |
-| `label`, `help` | `I18nKey` | Default label key `field.<resource>.<field>`. |
+| `label`, `help` | `I18nKey` | Default label key `field.<resource>.<field>`. `help` is the text under the input. |
+| `hint` | `I18nKey` | Longer explanation behind an info icon beside the label (form and show view). |
 | `required`, `readOnly`, `writeOnly`, `nullable` | `boolean` | `readOnly` fields render disabled on edit, are absent from the create form and are not submitted; `writeOnly` (a password) is never read or listed, is excluded from columns and XLS, and is left out of the body when it is blank. A blank `json` field is left out of a create and sent as `null` on edit. |
 | `form` | `{ visibleOn?: 'create' \| 'edit' }` | The only write that takes the field, read by the backend from the two request bodies. `ResolvedField.settableOn` in the model (a relation takes it from its `foreignKey`). |
 | `default` | `unknown` | Form seed. |
@@ -981,7 +982,7 @@ tenantNotFound, tenantDestroyed, unavailable, invalidCredentials, passwordExpire
 `meta.*` (id, createdAt, updatedAt), `docTitle.*`, `action.*` (new, search, back, edit, save,
 copy, clone, remove, delete, cancel, confirm, delete.confirmTitle, delete.confirmText,
 deleteMany.confirmTitle, bulk.done, bulk.failed), `list.*` (pageInfo, pageSize, prev, next,
-selected, selectAll, selectRow, clearSelection), `state.*` (loading, empty), `form.saveError`,
+selected, selectAll, selectRow, clearSelection), `state.*` (loading, empty), `field.hint`, `form.saveError`,
 `validation.*` (required, pattern), `nav.*` (account, notices, count and the rest of the shell), `notices.*` (title,
 dialog.title, dialog.all, dialog.close, markAll, new, empty, failed, fallback, level.info,
 level.warning, error.seen), `unsaved.*`, `badge.featured`,

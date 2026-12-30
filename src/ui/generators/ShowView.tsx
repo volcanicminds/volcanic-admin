@@ -11,6 +11,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/ui/components/ui/car
 import { useT } from '@/engine'
 import type { ResolvedField, ResourceModel } from '@/engine'
 import { cn } from '@/lib/utils'
+import { FieldHint } from '@/ui/components/FieldHint'
 import { FieldValue, isEmptyValue } from '@/ui/widgets/display'
 import { DetailActions, RecordMeta, recordTitle } from './detail'
 import { detailColumns, detailGridClass, fieldSpanClass, PAGE_BAR } from './layout'
@@ -107,7 +108,9 @@ export function ShowView({ model }: { model: ResourceModel }) {
               )}
               <CardContent className="pt-6">
                 <dl className={detailGridClass(cols)}>
-                  {fields.map((field) => (
+                  {fields.map((field) => {
+                    const label = t(field.label ?? `field.${spec.name}.${field.name}`)
+                    return (
                     <div
                       key={field.name}
                       className={cn(
@@ -118,13 +121,15 @@ export function ShowView({ model }: { model: ResourceModel }) {
                       )}
                     >
                       <dt className="text-sm text-muted-foreground">
-                        {t(field.label ?? `field.${spec.name}.${field.name}`)}
+                        {label}
+                        {field.hint && <FieldHint hint={field.hint} label={label} className="-my-1.5 ml-1 align-middle" />}
                       </dt>
                       <dd className="min-w-0 break-words text-sm">
                         <FieldValue record={record} field={field} t={t} />
                       </dd>
                     </div>
-                  ))}
+                    )
+                  })}
                 </dl>
               </CardContent>
             </Card>

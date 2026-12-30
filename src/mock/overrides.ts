@@ -34,7 +34,7 @@ export const mockOverrides: ManifestOverrides = {
       fields: {
         status: { filterable: true, operators: ['eq', 'in'] },
         visible: { filterable: true },
-        importance: { sortable: true, filterable: true, operators: ['ge', 'le'] },
+        importance: { sortable: true, filterable: true, operators: ['ge', 'le'], hint: 'hint.vehicle.importance' },
         brand: { filterable: true, operators: ['eq', 'in'] },
         name: { sortable: true },
         topic: { filterable: true },

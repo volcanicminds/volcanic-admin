@@ -159,7 +159,7 @@ interface FieldSpec {
   name: string
   type: FieldType
   label?: I18nKey
-  required?: boolean; readOnly?: boolean; nullable?: boolean; default?: unknown; help?: I18nKey
+  required?: boolean; readOnly?: boolean; nullable?: boolean; default?: unknown; help?: I18nKey; hint?: I18nKey
   writeOnly?: boolean          // in the write body, never read/listed (e.g. password)
   form?: { visibleOn?: 'create' | 'edit' }  // the only write that takes the field, from the two bodies
   enum?: EnumOption[]; enumRef?: string

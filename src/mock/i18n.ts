@@ -33,6 +33,8 @@ const it: Record<string, string> = {
   'field.vehicle.visible': 'Visibile',
   'field.vehicle.featured': 'In evidenza',
   'field.vehicle.importance': 'Importanza',
+  'hint.vehicle.importance':
+    'Ordina i veicoli nella pagina pubblica: il numero più alto viene mostrato per primo. A parità di valore decide il nome.',
   'field.vehicle.brand': 'Brand',
   'field.vehicle.name': 'Nome',
   'field.vehicle.trimLevel': 'Allestimento',

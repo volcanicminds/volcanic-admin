@@ -1,6 +1,6 @@
 # volcanic-admin, operational plan
 
-Last updated: 30 December 2026, 2.1, 2.2, 2.3, 3.1, 3.2 and 3.3 closed, 1.1 done but for TypeScript 7; 28 December 2026, phase 3 from the code review; 2 December 2026, plan created.
+Last updated: 30 December 2026, 2.1, 2.2, 2.3, 2.4, 3.1, 3.2 and 3.3 closed, 1.1 done but for TypeScript 7; 28 December 2026, phase 3 from the code review; 2 December 2026, plan created.
 
 ## Context
 
@@ -52,9 +52,13 @@ that project, not here.
     saved values back, a save stays on the record, clone and delete work from the header of the
     form; a vehicle, without the option, still opens in `show`. Cases in
     `test/engine/interpreter.test.ts` and `test/ui/generators/listActions.test.ts`.
-- [ ] **2.4 Per-field help tooltip.** An info icon next to a label that reveals the field's
+- [x] **2.4 Per-field help tooltip.** An info icon next to a label that reveals the field's
   explanation, beside the inline `help` text. Verification: keyboard and pointer open it in the
   browser.
+  - 30 December 2026: the `hint` of a field, in the form and in the show view. In Chrome on the demo
+    it opens with the pointer (and stays while the pointer is on the text), with Tab and with a tap
+    (touch events sent by script), closes with Escape and with a tap elsewhere; the icon is 24 px
+    and named after its field. Not checked: a screen reader, a real touch screen.
 - [ ] **2.5 Translated screens.** The account, forgot-password and reset-password views, the
   fallback toasts of a failed action, the message of a field with no widget and Refine's own
   notifications (no `i18nProvider` is passed to Refine) are English literals. Verification: with
