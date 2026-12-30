@@ -578,10 +578,10 @@ author with `defineAdminPlugin()`. See CONSUMING.md §3.5.
 
 | Key | Type | Default | Notes |
 |---|---|---|---|
-| `appName` | `string` | `'Volcanic Admin'` | Sidebar header, login title, fallback badge initial. |
+| `appName` | `string` | `'Volcanic Admin'` | Sidebar header, login title, fallback badge: its initial, or the Volcanic Minds logo when no name is given. |
 | `logo` | `string` | — | Expanded-sidebar + login logo (replaces badge + wordmark). |
 | `logoDark` | `string` | — | Dark-theme variant of the expanded-sidebar logo (CSS-swapped by `.dark`). Also the default fallback for `loginLogoDark`. |
-| `logoCollapsed` | `string` | — | Mark for the collapsed sidebar (falls back to initial badge). |
+| `logoCollapsed` | `string` | — | Mark for the collapsed sidebar (falls back to the badge). |
 | `logoCollapsedDark` | `string` | — | Dark-theme variant of the collapsed-sidebar mark (CSS-swapped by `.dark`). |
 | `logoHeight` | `number` | `28` | Expanded logo height px. |
 | `logoMaxWidth` | `number` | `170` | Expanded logo max width px. |

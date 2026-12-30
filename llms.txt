@@ -1004,7 +1004,8 @@ token (1rem, 1.5rem from 768 px); the sticky bars of the list, detail and form p
 it through the same token (`PAGE_BAR` in `src/ui/generators/layout.ts`).
 
 Branding (`AdminBranding`, `src/ui/config.tsx`), all optional: `appName` (default
-`'Volcanic Admin'`), `logo`, `logoDark`, `logoCollapsed`, `logoCollapsedDark`, `logoHeight` (28),
+`'Volcanic Admin'`; with no logo the badge is the name's initial, or the Volcanic Minds logo when no
+name is given), `logo`, `logoDark`, `logoCollapsed`, `logoCollapsedDark`, `logoHeight` (28),
 `logoMaxWidth` (170), `loginLogo` (falls back to `logo`), `loginLogoDark` (falls back to
 `logoDark`), `loginLogoHeight` (56), `loginLogoMaxWidth` (260), `poweredBy` (default true; false
 removes the "powered by Volcanic Minds" signature). Light and dark pairs swap with `.dark` in CSS.

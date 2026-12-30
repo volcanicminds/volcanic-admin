@@ -15,6 +15,7 @@ import { useModel, useT, canReachResource } from '@/engine'
 import { Button } from '@/ui/components/ui/button'
 import { Icon } from './icons'
 import { activeNavPath } from './activeNav'
+import { BrandMark } from './BrandMark'
 import { useAdminConfig } from '@/ui/config'
 import { useNotices } from '@/ui/notices/NoticesProvider'
 
@@ -273,9 +274,7 @@ function SidebarBody({ collapsed }: { collapsed: boolean }) {
           )
         ) : (
           <>
-            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground">
-              <span className="text-sm font-bold">{appName.charAt(0).toUpperCase()}</span>
-            </div>
+            <BrandMark appName={branding?.appName} label={collapsed ? appName : undefined} className="h-7 w-7 rounded-md text-sm" />
             {!collapsed && <span className="truncate font-semibold">{appName}</span>}
           </>
         )}

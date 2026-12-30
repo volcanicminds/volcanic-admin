@@ -1,6 +1,6 @@
 # volcanic-admin, operational plan
 
-Last updated: 30 December 2026, 3.1 and 3.2 closed; 28 December 2026, phase 3 from the code review; 2 December 2026, plan created.
+Last updated: 30 December 2026, 3.1, 3.2 and 3.3 closed; 28 December 2026, phase 3 from the code review; 2 December 2026, plan created.
 
 ## Context
 
@@ -102,3 +102,9 @@ and the documentation states the rule. Each step names the defect it removes.
     form of a vehicle, sign-in and forgot-password have no control under 24 px; before, the row
     checkboxes, the switches, the sort headers and the forgot-password link were. The cases are in `test/ui/accessibility.test.ts`.
   - Not checked: a screen reader.
+- [x] **3.3 The Volcanic Minds logo as the default mark.** With no logo and no `appName` of the
+  project, sign-in and sidebar show the square Volcanic Minds logo in place of the letter V; a
+  project that gives its own name keeps its initial. Verification: the demo in the browser, sign-in,
+  sidebar open and collapsed.
+  - 30 December 2026: observed in Chrome in the three places, no console errors; the cases are in
+    `test/ui/layout/brandMark.test.ts`.

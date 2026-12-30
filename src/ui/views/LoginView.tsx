@@ -31,6 +31,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/ui/
 import { useAdminConfig } from '@/ui/config'
 import vmLogoLight from '@/assets/volcanicminds-light.svg'
 import vmLogoDark from '@/assets/volcanicminds-dark.svg'
+import { BrandMark } from '@/ui/layout/BrandMark'
 
 const otpClass = 'text-center font-mono text-xl tracking-[0.4em]'
 
@@ -339,9 +340,7 @@ export function LoginView() {
               )
             ) : (
               <>
-                <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-primary text-primary-foreground">
-                  <span className="text-2xl font-bold">{appName.charAt(0).toUpperCase()}</span>
-                </div>
+                <BrandMark appName={branding?.appName} className="h-14 w-14 rounded-xl text-2xl" />
                 <span className="text-lg font-semibold">{appName}</span>
               </>
             )}

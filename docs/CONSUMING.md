@@ -349,7 +349,7 @@ override the CSS variables in a stylesheet if you prefer; both work.
 **Logo & app name.** The sidebar header shows your brand via the `branding` prop (or
 `plugin.branding`): `logo` (image src for the expanded sidebar), `logoCollapsed` (small
 mark for the collapsed rail), and `appName` (label + the fallback badge initial). Without
-it the engine shows a neutral badge + "Volcanic Admin". For a logo that is unreadable on a
+it the engine shows the Volcanic Minds logo + "Volcanic Admin". For a logo that is unreadable on a
 dark background, add the `*Dark` variants: they swap by the `.dark` class (CSS-only, no
 JS); set only the light one and it is used in both themes. See `CONFIGURATION.md` §11 for
 the full field list (`loginLogo*`, `logoHeight`, `poweredBy`, …).

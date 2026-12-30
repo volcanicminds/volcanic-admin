@@ -17,7 +17,8 @@ export interface AdminNavItem {
 
 /** Brand identity shown in the sidebar header + login (logo + app name). */
 export interface AdminBranding {
-  /** App name in the sidebar header, the login title, and the fallback badge initial. Default 'Volcanic Admin'. */
+  /** App name in the sidebar header, the login title, and the initial of the fallback badge.
+   *  Default 'Volcanic Admin', whose badge is the Volcanic Minds logo. */
   appName?: string
   /** Logo image src for the expanded sidebar + login. Replaces the default badge + wordmark. */
   logo?: string
@@ -25,7 +26,7 @@ export interface AdminBranding {
    *  Use when `logo` is unreadable on a dark background. Also the default fallback for
    *  `loginLogoDark`. */
   logoDark?: string
-  /** Smaller logo/mark for the collapsed sidebar. Falls back to the appName initial badge. */
+  /** Smaller logo/mark for the collapsed sidebar. Falls back to the badge. */
   logoCollapsed?: string
   /** Dark-theme variant of the collapsed-sidebar logo (CSS-swapped by the `.dark` class). */
   logoCollapsedDark?: string
