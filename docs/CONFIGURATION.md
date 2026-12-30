@@ -331,7 +331,7 @@ shared by every view. Presentation and ordering are NOT here; they live in the
 | `accept` | `string[]` | Accepted MIME types. |
 | `maxSize` | `number` | Max bytes, checked after `resize`. |
 | `resize` | `ImageResizeSpec` | Client-side downscale and conversion before upload, off unless `resize.enabled`: `{ enabled?, format? ('webp' \| 'jpg' \| 'png'), width?, height?, quality?, reSample?, sharpen?, bgColor?, upscale?, keepIfLarger?, skipUnder? }`. A convenience, not an enforcement: hard limits belong on the server. |
-| `endpoints` | `{ upload?, reorder?, update?, remove? }` | Each `{ method, path }`. **Presence of `upload` enables real REST multipart upload + DnD**, and the field is managed out-of-band → **excluded from the form body**. The capabilities of the same routes are not offered as actions, with no exclusion to write; one with a `target` of its own still is. |
+| `endpoints` | `{ upload?, reorder?, update?, remove? }` | Each `{ method, path }`. **Presence of `upload` enables real REST multipart upload + DnD**, and the field is managed out-of-band → **excluded from the form body**. The capabilities of the same routes are not offered as actions, with no exclusion to write. |
 | `storage` | `'folder' \| 's3' \| string` | Storage backend hint. |
 
 ### 4.3 `ValidationSpec`

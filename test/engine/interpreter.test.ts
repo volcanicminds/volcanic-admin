@@ -408,17 +408,14 @@ describe('interpretManifest: capabilities', () => {
       }
     } as FieldSpec
     const capabilities = [
-      cap('action', { name: 'addImages', path: '/cars/:carId/images' }),
+      cap('action', { name: 'addImages', path: '/cars/:carId/images', target: ['row'] }),
       cap('action', { name: 'removeImage', method: 'DELETE', path: '/cars/:id/images/:image' }),
       cap('action', { name: 'listImages', method: 'GET', path: '/cars/:id/images' }),
       cap('action', { name: 'publish', path: '/cars/:id/publish' })
     ]
-    const actions = (fields: FieldSpec[], caps = capabilities) =>
-      names(modelOf(resource({ name: 'car', capabilities: caps, fields })).actions)
+    const actions = (fields: FieldSpec[]) => names(modelOf(resource({ name: 'car', capabilities, fields })).actions)
     expect(actions([images])).toEqual(['listImages', 'publish'])
     expect(actions([])).toEqual(['addImages', 'removeImage', 'listImages', 'publish'])
-    // A target is the project asking for the button by name.
-    expect(actions([images], [{ ...capabilities[0], target: ['row'] }])).toEqual(['addImages'])
   })
 
   it('places the delete capability at its targets, one row when it names none', () => {

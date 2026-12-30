@@ -93,7 +93,7 @@ that project, not here.
   image widget calls appear as row actions too, and consumers exclude them by hand.
   Verification: a resource with an image widget shows no upload row action without exclusions.
   - 30 December 2026: an action on a route that `image.endpoints` of a field already names is left
-    out of the buttons, whatever its params are called; one with a `target` of its own stays.
+    out of the buttons, whatever its params are called.
     Observed in Chrome on the vehicles of the demo, whose manifest now describes the image routes as
     a backend does: Publish, Archive, Edit and Delete on the row, no upload and no reorder, with no
     exclusion written.
