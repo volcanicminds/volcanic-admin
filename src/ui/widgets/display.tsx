@@ -116,6 +116,8 @@ export function FieldCell({ record, field, t }: CellProps) {
 
   if (value == null || value === '') return <span className="text-muted-foreground">—</span>
 
+  if (field.display === 'changes' && Array.isArray(value)) return <Changes entries={value} entity={record.entityName} t={t} />
+
   switch (field.type) {
     case 'enum': {
       // A multi-valued enum (array column) is one badge per value; an empty array
@@ -156,6 +158,36 @@ export function FieldCell({ record, field, t }: CellProps) {
     default:
       return typeof value === 'object' ? <>{readableJson(value, '; ')}</> : <>{String(value)}</>
   }
+}
+
+interface Change {
+  key: string
+  old?: unknown
+  new?: unknown
+  redacted?: boolean
+}
+
+/** The entries of a change log row, one field per line: `Price: 10 → 12`. */
+function Changes({ entries, entity, t }: { entries: Change[]; entity?: string; t: WidgetProps['t'] }) {
+  if (entries.length === 0) return <span className="text-muted-foreground">—</span>
+  return (
+    <ul className="space-y-0.5">
+      {entries.map((change) => (
+        <li key={change.key} className="break-words">
+          <span className="text-muted-foreground">{t(entity ? `field.${entity}.${change.key}` : change.key)}: </span>
+          {change.redacted ? (
+            t('value.redacted')
+          ) : (
+            <>
+              {/* No `old` means that it was not captured, which is not an empty value. */}
+              {'old' in change && <>{readableJson(change.old, '; ')} → </>}
+              {readableJson(change.new, '; ')}
+            </>
+          )}
+        </li>
+      ))}
+    </ul>
+  )
 }
 
 /**
@@ -345,7 +377,7 @@ export function FieldValue({ record, field, t }: CellProps) {
     )
   }
   // A map reads one pair per line on the detail page, where there is room for it.
-  if (field.type === 'json') {
+  if (field.type === 'json' && !field.display) {
     const value = record[field.name]
     return value != null && typeof value === 'object' ? (
       <span className="whitespace-pre-wrap">{readableJson(value, '\n')}</span>

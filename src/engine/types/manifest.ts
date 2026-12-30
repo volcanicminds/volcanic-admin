@@ -664,6 +664,10 @@ export interface FieldSpec {
    *  With no `form.widget`, the form edits it with `multiselect` when there are
    *  options and with `tags` (free text) when there are none. */
   multiple?: boolean
+  /** How a `json` value is read back. `changes`: a list of `{ key, old?, new?, redacted? }`, the
+   *  entries of the backend's change log, one line per field with the old and the new value. The
+   *  field labels are those of the resource named by the record's `entityName`. */
+  display?: 'changes'
   relation?: RelationSpec
   image?: ImageSpec
   validation?: ValidationSpec

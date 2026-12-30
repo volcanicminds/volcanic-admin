@@ -18,3 +18,20 @@ describe('the filters of the demo', () => {
     expect(await upTo(1000)).toBeGreaterThan(0)
   })
 })
+
+describe('the change log of the demo', () => {
+  it('keeps who changed what, with the old value and the new one', async () => {
+    const list = async () => (await mockDataProvider.getList({ resource: 'changeLog' })).data as any[]
+    const before = await list()
+    const { data: brand } = await mockDataProvider.create({ resource: 'brand', variables: { name: 'Lancia' } })
+    await mockDataProvider.update({ resource: 'brand', id: brand.id!, variables: { name: 'Lancia Auto' } })
+    await mockDataProvider.deleteOne({ resource: 'brand', id: brand.id! })
+    const added = (await list()).slice(before.length)
+    expect(added.map((row) => [row.actor, row.status, row.entityId])).toEqual([
+      ['admin@acme.example', 'create', brand.id],
+      ['admin@acme.example', 'update', brand.id],
+      ['admin@acme.example', 'delete', brand.id]
+    ])
+    expect(added[1].contents).toEqual([{ key: 'name', old: 'Lancia', new: 'Lancia Auto' }])
+  })
+})

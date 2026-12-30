@@ -15,6 +15,7 @@ import type { Manifest } from './types/manifest.js'
 import type { AdminModel, ResourceModel } from './types/model.js'
 import { interpretManifest } from './interpreter.js'
 import { mergeManifest, type ManifestOverrides } from './merge.js'
+import { withSystemDefaults } from './systemResources.js'
 
 const ModelContext = createContext<AdminModel | null>(null)
 
@@ -50,6 +51,9 @@ export interface ManifestProviderProps extends ManifestSource {
   renderError?: (error: Error, retry: () => void) => ReactNode
 }
 
+const modelOf = (manifest: Manifest, overrides?: ManifestOverrides) =>
+  interpretManifest(mergeManifest(withSystemDefaults(manifest), overrides))
+
 export function ManifestProvider({
   manifest,
   load,
@@ -59,7 +63,7 @@ export function ManifestProvider({
   renderError
 }: ManifestProviderProps) {
   const [model, setModel] = useState<AdminModel | null>(
-    manifest ? interpretManifest(mergeManifest(manifest, overrides)) : null
+    manifest ? modelOf(manifest, overrides) : null
   )
   const [error, setError] = useState<Error | null>(null)
   const [attempt, setAttempt] = useState(0)
@@ -70,7 +74,7 @@ export function ManifestProvider({
     let cancelled = false
     setError(null)
     load()
-      .then((m) => !cancelled && setModel(interpretManifest(mergeManifest(m, overrides))))
+      .then((m) => !cancelled && setModel(modelOf(m, overrides)))
       .catch((e) => !cancelled && setError(e instanceof Error ? e : new Error(String(e))))
     return () => {
       cancelled = true

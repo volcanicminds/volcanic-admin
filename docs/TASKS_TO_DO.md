@@ -1,6 +1,6 @@
 # volcanic-admin, operational plan
 
-Last updated: 30 December 2026, 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 3.1, 3.2 and 3.3 closed, 1.1 done but for TypeScript 7; 28 December 2026, phase 3 from the code review; 2 December 2026, plan created.
+Last updated: 30 December 2026, 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 2.8, 3.1, 3.2 and 3.3 closed, 1.1 done but for TypeScript 7; 28 December 2026, phase 3 from the code review; 2 December 2026, plan created.
 
 ## Context
 
@@ -82,8 +82,13 @@ that project, not here.
     the demo dashboard renders at the home with no component written for it, the hidden vehicles (2)
     and the subscribers of November (2) open lists of two, and it holds in light, dark and at 375
     px. The demo data provider compared dates as numbers, now by their instant. 447 tests.
-- [ ] **2.8 Activity and audit log.** Optional generated tables for activity and change logs.
+- [x] **2.8 Activity and audit log.** Optional generated tables for activity and change logs.
   Verification: a change made in the admin appears in the log with who and when.
+  - 30 December 2026: the backend now reads its change log at `GET /change-log`, and the console
+    draws it and the access and governance logs without overrides (`src/engine/systemResources.ts`).
+    Observed in Chrome on the demo: a brand renamed in its form appears in the log as
+    `admin@acme.example`, with the instant and `Name: ALFA ROMEO → ALFA ROMEO SPA`; 375 px without
+    page scroll, console clean. Backend: 3 e2e tests on Postgres 18; admin: 453 tests.
 - [ ] **2.9 Hide the capabilities a widget already drives.** The upload and attachment routes an
   image widget calls appear as row actions too, and consumers exclude them by hand.
   Verification: a resource with an image widget shows no upload row action without exclusions.

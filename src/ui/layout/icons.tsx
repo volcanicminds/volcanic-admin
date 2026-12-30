@@ -16,6 +16,7 @@ import {
   ShoppingCart,
   CircleDot,
   LayoutDashboard,
+  History,
   type LucideIcon
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
@@ -35,7 +36,8 @@ const ICONS: Record<string, LucideIcon> = {
   inbox: Inbox,
   image: Image,
   cart: ShoppingCart,
-  dashboard: LayoutDashboard
+  dashboard: LayoutDashboard,
+  history: History
 }
 
 export function hasIcon(name?: string): boolean {

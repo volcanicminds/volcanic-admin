@@ -294,6 +294,33 @@ export const mockManifest: Manifest = {
       views: { list: 'auto', create: 'auto', edit: 'auto', show: 'auto' }
     },
     {
+      // As a volcanic-backend describes it: labels, columns and order are the console's own.
+      name: 'changeLog',
+      path: 'change-log',
+      label: { singular: 'res.changeLog.singular', plural: 'res.changeLog.plural' },
+      group: 'settings',
+      titleField: 'entityName',
+      subtitleField: 'createdAt',
+      capabilities: [{ name: 'list', kind: 'list', method: 'GET', path: '/change-log', roles: ['admin'] }],
+      fields: [
+        { name: 'id', type: 'string', readOnly: true },
+        { name: 'createdAt', type: 'datetime', readOnly: true },
+        { name: 'actor', type: 'string', readOnly: true },
+        {
+          name: 'status',
+          type: 'enum',
+          readOnly: true,
+          enum: ['create', 'update', 'delete'].map((value) => ({ value, label: `enum.status.${value}` }))
+        },
+        { name: 'entityName', type: 'string', readOnly: true },
+        { name: 'entityId', type: 'string', readOnly: true },
+        { name: 'contents', type: 'json', readOnly: true },
+        { name: 'userId', type: 'string', readOnly: true },
+        { name: 'tokenId', type: 'string', readOnly: true },
+        { name: 'impersonationId', type: 'string', readOnly: true }
+      ]
+    },
+    {
       name: 'company',
       path: 'company',
       label: { singular: 'res.company.singular', plural: 'res.company.plural' },

@@ -92,6 +92,12 @@ export const overrides: ManifestOverrides = { … }
 | `addResources` | `ResourceSpec[]` | Append resources absent from the generated manifest. |
 | `excludeResources` | `string[]` | Drop resources from the panel (still live on the BE). |
 
+**The logs of the backend.** `changeLog` (what the tracked routes changed), `governanceLog`,
+`accessLog` and `systemAccessLog` arrive in the manifest of whoever may read them and are drawn
+without a line of overrides (`src/engine/systemResources.ts`): newest first, who and when before
+the ids, a filter on the period and on the outcome or the operation. The project's overrides win
+over each of these defaults, and `excludeResources: ['changeLog']` removes a log from the panel.
+
 **Sidebar groups** (`GroupSpec`): `{ name, label (i18n key), icon?, order? }`. The
 `icon` is a mapped name — see [Icons](#8-icons).
 
@@ -291,6 +297,7 @@ shared by every view. Presentation and ordering are NOT here; they live in the
 | `enum` | `EnumOption[]` | Inline options (alternative to `enumRef`). |
 | `enumRef` | `string` | Reference a shared enum in `Manifest.enums`. |
 | `multiple` | `boolean` | The value holds several enum values (an array column such as Postgres `text[]`): one badge per value, filtered with `overlap` instead of `in`. The backend describes every list of strings this way, with options only when its items declare an `enum`. With no `form.widget`, the form uses `multiselect` when there are options and `tags` (values typed one by one) when there are none; an open list has no filter facet, since it has nothing to tick. See §7.1. |
+| `display` | `'changes'` | How a `json` value is read back: a list of `{ key, old?, new?, redacted? }` drawn one line per field, `Price: 10 → 12`, under the labels of the resource named by the record's `entityName`. Set on `changeLog.contents` by default. |
 | `relation` | `RelationSpec` | See §4.1. |
 | `image` | `ImageSpec` | See §4.2. |
 | `validation` | `ValidationSpec` | See §4.3. |
@@ -546,7 +553,7 @@ lucide names).
 
 - **Sidebar / resource / group icons** (`src/ui/layout/icons.tsx`):
   `car`, `layers`, `users`, `mail`, `cog`, `building`, `tag`, `boxes`, `file`,
-  `newspaper`, `help-circle`, `image`, `cart`. Unknown → first-letter badge / neutral dot.
+  `newspaper`, `help-circle`, `inbox`, `image`, `cart`, `dashboard`, `history`. Unknown → first-letter badge / neutral dot.
 - **Action icons** (`src/ui/actions/ActionButtons.tsx`):
   `check`, `archive`, `download`, `refresh`, `send`, `star`, `star-off`. Unknown →
   `Zap` fallback.
@@ -565,8 +572,8 @@ plugin). A **missing key is humanized** (last segment title-cased; for
 **Labels of the backend's own resources** ship in `systemDictionaries` (en/it,
 `src/engine/systemDictionaries.ts`), merged right after `defaultDictionaries`:
 `res.*`, `field.<resource>.<field>`, `enum.*` and `action.*` for `user`, `token`,
-`governanceLog`, `accessLog`, `systemUser`, `systemToken`, `systemAccessLog` and
-`tenant`. A project's `dictionaries` override any of them.
+`changeLog`, `governanceLog`, `accessLog`, `systemUser`, `systemToken`,
+`systemAccessLog` and `tenant`. A project's `dictionaries` override any of them.
 
 **Reserved default keys** shipped in `defaultDictionaries` (en/it), override as
 needed. Every literal key the engine and the ui translate is among them, in both

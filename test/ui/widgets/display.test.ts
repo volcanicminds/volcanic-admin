@@ -1,7 +1,8 @@
 import { createElement } from 'react'
+import { Refine } from '@refinedev/core'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
-import { ShortId, isEmptyValue, isIdField, readableJson } from '@/ui/widgets/display'
+import { FieldCell, ShortId, isEmptyValue, isIdField, readableJson } from '@/ui/widgets/display'
 import type { ResolvedField } from '@/engine'
 
 const t = (key?: string) => key ?? ''
@@ -75,5 +76,29 @@ describe('isIdField', () => {
     expect(isIdField({ name: 'ownerId', type: 'relation' })).toBe(false)
     expect(isIdField({ name: 'paid', type: 'string' })).toBe(false)
     expect(isIdField({ name: 'Id', type: 'string' })).toBe(false)
+  })
+})
+
+describe('the changes of a log row', () => {
+  const field = { name: 'contents', type: 'json', display: 'changes' } as unknown as ResolvedField
+  const render = (contents: unknown[]) => {
+    const cell = createElement(FieldCell, { record: { entityName: 'vehicle', contents }, field, t })
+    const dataProvider = { getApiUrl: () => '', getList: async () => ({ data: [], total: 0 }) } as never
+    const text = renderToStaticMarkup(createElement(Refine, { dataProvider, options: { disableTelemetry: true } }, cell))
+    return [...text.matchAll(/<li[^>]*>(.*?)<\/li>/g)].map((m) => m[1].replace(/<[^>]+>/g, ''))
+  }
+
+  it('read as the old value and the new one, under the label of the field', () => {
+    expect(render([{ key: 'price', old: 10, new: 12 }, { key: 'tag', old: null, new: 'x' }])).toEqual([
+      'field.vehicle.price: 10 → 12',
+      'field.vehicle.tag: — → x'
+    ])
+  })
+
+  it('claim no old value that was not captured, and no value of a secret', () => {
+    expect(render([{ key: 'price', new: 12 }, { key: 'password', redacted: true }])).toEqual([
+      'field.vehicle.price: 12',
+      'field.vehicle.password: value.redacted'
+    ])
   })
 })

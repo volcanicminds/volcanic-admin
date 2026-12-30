@@ -1,6 +1,6 @@
 /**
- * Labels for the resources every volcanic-backend describes on its own: users, tokens, the two
- * logs, and on the control plane system users, system tokens and workspaces (tenants). The
+ * Labels for the resources every volcanic-backend describes on its own: users, tokens, the
+ * three logs, and on the control plane system users, system tokens and workspaces (tenants). The
  * manifest names them by key only; without these an Italian console would show humanized English.
  * A consumer overrides any key through its own `dictionaries`, merged after these.
  */
@@ -49,6 +49,12 @@ const FIELDS: Record<string, Pair> = {
   provider: { en: 'Provider', it: 'Provider' },
   flowId: { en: 'Flow ID', it: 'ID flusso' },
   sid: { en: 'Session', it: 'Sessione' },
+  actor: { en: 'Who', it: 'Chi' },
+  entityName: { en: 'Record type', it: 'Tipo di record' },
+  entityId: { en: 'Record ID', it: 'ID record' },
+  contents: { en: 'Changes', it: 'Modifiche' },
+  userId: { en: 'User ID', it: 'ID utente' },
+  tokenId: { en: 'Token ID', it: 'ID token' },
   impersonationId: { en: 'Impersonation ID', it: 'ID impersonificazione' },
   slug: { en: 'Slug', it: 'Slug' },
   strategy: { en: 'Strategy', it: 'Strategia' },
@@ -70,6 +76,8 @@ const GOVERNANCE_LOG = ['id', 'occurredAt', 'action', 'outcome', 'intentId', 'ac
   'targetId', 'detail', 'requestId', 'ip']
 const ACCESS_LOG = ['id', 'occurredAt', 'scope', 'event', 'outcome', 'code', 'subjectId', 'methods', 'provider',
   'flowId', 'sid', 'ip', 'impersonationId']
+const CHANGE_LOG = ['id', 'createdAt', 'actor', 'status', 'entityName', 'entityId', 'contents', 'userId', 'tokenId',
+  'impersonationId']
 const TENANT = ['id', 'name', 'slug', 'strategy', 'engine', 'locator', 'schemaVersion', 'status', 'movedTo',
   'config', 'admin', 'createdAt', 'updatedAt']
 
@@ -81,6 +89,11 @@ const RESOURCES: Record<string, { singular: Pair; plural: Pair; fields: string[]
     singular: { en: 'Governance event', it: 'Evento di governance' },
     plural: { en: 'Governance log', it: 'Registro di governance' },
     fields: GOVERNANCE_LOG
+  },
+  changeLog: {
+    singular: { en: 'Change', it: 'Modifica' },
+    plural: { en: 'Change log', it: 'Registro delle modifiche' },
+    fields: CHANGE_LOG
   },
   accessLog: {
     singular: { en: 'Access event', it: 'Evento di accesso' },
@@ -131,6 +144,9 @@ const ENUMS: Record<string, Record<string, Pair>> = {
   },
   engine: { postgres: { en: 'PostgreSQL', it: 'PostgreSQL' } },
   status: {
+    create: { en: 'Created', it: 'Creazione' },
+    update: { en: 'Updated', it: 'Modifica' },
+    delete: { en: 'Deleted', it: 'Eliminazione' },
     active: { en: 'Active', it: 'Attivo' },
     suspended: { en: 'Suspended', it: 'Sospeso' },
     archived: { en: 'Archived', it: 'Archiviato' },
@@ -228,6 +244,8 @@ function build(locale: keyof Pair): Record<string, string> {
       out[`field.${name}.${field}`] = label[locale]
     }
   }
+  out['field.changeLog.createdAt'] = locale === 'it' ? 'Quando' : 'When'
+  out['field.changeLog.status'] = locale === 'it' ? 'Operazione' : 'Operation'
   for (const [field, values] of Object.entries(ENUMS)) {
     for (const [value, label] of Object.entries(values)) out[`enum.${field}.${value}`] = label[locale]
   }

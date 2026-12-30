@@ -23,6 +23,9 @@ let currentEmail = 'admin@acme.example'
 // application roles, the platform's operators hold `system:` ones and nothing else (T-4.1).
 let currentRoles = ['admin']
 
+/** Who the demo is signed in as: the author of the rows its change log keeps. */
+export const demoAccount = () => ({ id: 'u1', email: currentEmail })
+
 function identity() {
   const [firstName, lastName] = ['Admin', 'Acme']
   return {

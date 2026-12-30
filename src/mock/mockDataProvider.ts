@@ -9,6 +9,7 @@
  */
 import type { CrudFilter, DataProvider } from '@refinedev/core'
 import { seed, type Row } from './data'
+import { demoAccount } from './mockAuthClient'
 
 // Clone the seed so mutations don't leak across reloads of the module.
 const store: Record<string, Row[]> = Object.fromEntries(
@@ -19,6 +20,19 @@ const store: Record<string, Row[]> = Object.fromEntries(
 // here, by tenant, because the whole point of the flow is that the second call cannot be made
 // without the answer of the first.
 const issuedTokens = new Map<string, string>()
+
+/** Keeps a change as the backend's tracker does, for the resources the demo tracks. */
+function track(resource: string, status: 'create' | 'update' | 'delete', before: Row | undefined, after: Row | undefined) {
+  if (!['brand', 'vehicle'].includes(resource)) return
+  const contents = Object.entries(status === 'delete' ? {} : (after ?? {}))
+    .filter(([key, value]) => !['id', 'createdAt', 'updatedAt'].includes(key) && JSON.stringify(before?.[key]) !== JSON.stringify(value))
+    .map(([key, value]) => (before ? { key, old: before[key] ?? null, new: value } : { key, new: value }))
+  if (status !== 'delete' && contents.length === 0) return
+  const { id: userId, email: actor } = demoAccount()
+  const entityId = String((after ?? before)?.id)
+  const row = { id: crypto.randomUUID(), createdAt: new Date().toISOString(), actor, status, entityName: resource, entityId, contents }
+  store.changeLog = [...(store.changeLog ?? []), { ...row, userId, tokenId: null, impersonationId: null }]
+}
 
 function expand(resource: string, row: Row): Row {
   if (resource === 'vehicle' && row.brandId) {
@@ -120,6 +134,7 @@ export const mockDataProvider: DataProvider = {
     }
     if (resource === 'newsletter' && !row.subscribedAt) row.subscribedAt = ts
     store[resource] = [...(store[resource] ?? []), row]
+    track(resource, 'create', undefined, row)
     return { data: expand(resource, row) as any }
   },
 
@@ -132,21 +147,25 @@ export const mockDataProvider: DataProvider = {
       store[resource] = [...rows, row]
       return { data: expand(resource, row) as any }
     }
-    rows[idx] = { ...rows[idx], ...(variables as object), updatedAt: new Date().toISOString() }
+    const before = rows[idx]
+    rows[idx] = { ...before, ...(variables as object), updatedAt: new Date().toISOString() }
+    track(resource, 'update', before, rows[idx])
     return { data: expand(resource, rows[idx]) as any }
   },
 
   deleteOne: async ({ resource, id }) => {
     const rows = store[resource] ?? []
     const idx = rows.findIndex((r) => String(r.id) === String(id))
-    const [removed] = idx >= 0 ? rows.splice(idx, 1) : [{}]
-    return { data: removed as any }
+    const [removed] = idx >= 0 ? rows.splice(idx, 1) : []
+    if (removed) track(resource, 'delete', removed, undefined)
+    return { data: (removed ?? {}) as any }
   },
 
   deleteMany: async ({ resource, ids }) => {
     const set = new Set(ids.map(String))
     const removed = (store[resource] ?? []).filter((r) => set.has(String(r.id)))
     store[resource] = (store[resource] ?? []).filter((r) => !set.has(String(r.id)))
+    for (const row of removed) track(resource, 'delete', row, undefined)
     return { data: removed as any }
   },
 
@@ -224,7 +243,11 @@ export const mockDataProvider: DataProvider = {
     if (last === 'status' && segs.length >= 3) {
       const id = segs[segs.length - 2]
       const row = (store.vehicle ?? []).find((r) => String(r.id) === String(id))
-      if (row) Object.assign(row, (payload as object) ?? {}, { updatedAt: new Date().toISOString() })
+      if (row) {
+        const before = { ...row }
+        Object.assign(row, body, { updatedAt: stamp() })
+        track('vehicle', 'update', before, row)
+      }
       return { data: (row ? expand('vehicle', row) : {}) as any }
     }
 

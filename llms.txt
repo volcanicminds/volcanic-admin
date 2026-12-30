@@ -533,6 +533,7 @@ screen, `bulk` on the selection through `deleteMany`.
 | `default` | `unknown` | Form seed. |
 | `enum`, `enumRef` | `EnumOption[]`, `string` | Inline options or a reference into `Manifest.enums`. |
 | `multiple` | `boolean` | The value holds several enum values (Postgres `text[]`, or any list of strings the backend describes): one badge per value, filtered with `arrayOverlaps`. With no `form.widget` the form uses `multiselect` when there are options and `tags` when there are none; an open list has no filter facet. |
+| `display` | `'changes'` | Reads a `json` list of `{ key, old?, new?, redacted? }` as one line per field, old and new value, labelled by the resource in the record's `entityName`. Default of `changeLog.contents`. |
 | `relation` | `RelationSpec` | `{ resource, kind?: 'many-to-one' \| 'one-to-many' \| 'many-to-many', titleField?, foreignKey?, inverse? }`. The relation object is output-only; the form binds to `foreignKey`. |
 | `image` | `ImageSpec` | See below. |
 | `validation` | `ValidationSpec` | `{ required?, min?, max?, minLength?, maxLength?, pattern?, step? }`. |
@@ -1001,10 +1002,14 @@ the stored choice being dropped. `<html lang>` follows the active locale. The lo
 before the manifest names the locales, offers the dictionaries' locales and opens on the stored
 choice, else the browser's language when a dictionary has it.
 
-The backend's own resources (`user`, `token`, `governanceLog`, `accessLog`, `systemUser`,
+The backend's own resources (`user`, `token`, `changeLog`, `governanceLog`, `accessLog`, `systemUser`,
 `systemToken`, `systemAccessLog`, `tenant`) are labelled by `systemDictionaries` (en and it:
 `res.*`, `field.*`, `enum.*`, `action.*`), merged after `defaultDictionaries` and before the
 project's own `dictionaries`, which override them.
+
+The logs among them (`changeLog`, `governanceLog`, `accessLog`, `systemAccessLog`) have default columns,
+newest-first order, search and filters (`src/engine/systemResources.ts`), applied before the project's
+overrides, which win; `excludeResources` removes one.
 
 Keys the backend emits: `res.<name>.singular|plural`, `group.<name>`. Keys the engine derives:
 `field.<resource>.<field>`, `enum.<EnumName>.<value>`, `action.<resource>.<action>`.
