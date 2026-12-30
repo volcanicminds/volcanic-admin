@@ -337,7 +337,7 @@ export function FieldValue({ record, field, t }: CellProps) {
     return html ? (
       <div
         className="prose prose-sm max-w-none"
-        // eslint-disable-next-line react/no-danger
+        // eslint-disable-next-line no-restricted-syntax
         dangerouslySetInnerHTML={{ __html: String(html) }}
       />
     ) : (

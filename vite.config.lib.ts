@@ -30,18 +30,18 @@ export default defineConfig({
     })
   ],
   resolve: {
-    alias: { '@': path.resolve(__dirname, './src') }
+    alias: { '@': path.resolve(import.meta.dirname, './src') }
   },
   build: {
     lib: {
-      entry: path.resolve(__dirname, 'src/index.ts'),
+      entry: path.resolve(import.meta.dirname, 'src/index.ts'),
       formats: ['es'],
       fileName: () => 'index.js'
     },
     cssCodeSplit: false,
     sourcemap: true,
     emptyOutDir: true,
-    rollupOptions: {
+    rolldownOptions: {
       external: isExternal,
       output: {
         assetFileNames: (asset) => {

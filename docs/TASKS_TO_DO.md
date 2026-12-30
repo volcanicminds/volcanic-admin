@@ -1,6 +1,6 @@
 # volcanic-admin, operational plan
 
-Last updated: 30 December 2026, 3.1, 3.2 and 3.3 closed; 28 December 2026, phase 3 from the code review; 2 December 2026, plan created.
+Last updated: 30 December 2026, 3.1, 3.2 and 3.3 closed, 1.1 done but for TypeScript 7; 28 December 2026, phase 3 from the code review; 2 December 2026, plan created.
 
 ## Context
 
@@ -16,10 +16,15 @@ that project, not here.
 
 ## Phase 1, maintenance
 
-- [ ] **1.1 Development majors.** TypeScript 7 (here `~5.7.2`, on npm 7.0.2), ESLint 10
-  (`^9.17.0`, 10.16.0), `globals` 17 (`^15.14.0`, 17.15.0), Vite 8 (`^6.0.7`, 8.4.1), Vitest 5
-  (`^3.2.7`, 5.1.2); versions read on npm on 2 December 2026. Verification: lint, tests, the
-  library and demo builds and publint green, and the demo observed in the browser.
+- [!] **1.1 Development majors.** TypeScript 7, ESLint 10, `globals` 17, Vite 8, Vitest 5. Blocked by:
+  a `typescript-eslint` that accepts TypeScript 7. Verification: lint, tests, the library and demo
+  builds and publint green, and the demo observed in the browser.
+  - [x] TypeScript 6.0, ESLint 10.17, `globals` 17.15, Vite 8.4, `@vitejs/plugin-react` 6.4, Vitest 5.1.
+    30 December 2026: lint clean, 408 tests, both builds without warnings, publint "All good!", the
+    demo in Chrome without console errors.
+  - [!] TypeScript 7: `typescript-eslint` 8.79.0 accepts `<6.1.0` (npm, 30 December 2026).
+  - `eslint-plugin-react` stops at ESLint 9: its one rule in use, on `dangerouslySetInnerHTML`, is a
+    `no-restricted-syntax` selector in `eslint.config.js`, seen to fail on a planted case.
 - [ ] **1.2 Runtime majors.** React 19 (`^18.3.1`, 19.3.1), Refine 5 (`^4.57.0`, 5.0.12), Tailwind 4
   (`^3.4.17`, 4.3.5). Each changes what consumers install, so the cheapest moment is before 1.1 of
   the backend plan. Verification: the same checks as 1.1, plus the sample's admin observed in the
