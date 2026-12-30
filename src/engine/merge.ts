@@ -16,6 +16,7 @@
  */
 import type {
   CapabilitySpec,
+  DashboardSpec,
   EnumOption,
   FieldSpec,
   FormViewSpec,
@@ -109,6 +110,8 @@ export interface ManifestOverrides<FM extends FieldMap = FieldMap> {
   groups?: GroupSpec[]
   /** Card-grid defaults for resources that don't define their own card sizing. */
   cardDefaults?: CardDefaults
+  /** The landing page: stats and charts counted from the lists. */
+  dashboard?: DashboardSpec
   /** Patch resources by name — each keyed to its own field-name union via `FM`. */
   resources?: { [R in keyof FM]?: ResourceOverride<Extract<FM[R], string>> }
   /** Add resources absent from the generated manifest. */
@@ -174,6 +177,7 @@ export function mergeManifest(generated: Manifest, overrides?: ManifestOverrides
   if (overrides.auth) m.auth = deepMerge(m.auth, overrides.auth)
   if (overrides.tenancy) m.tenancy = { ...m.tenancy, ...overrides.tenancy }
   if (overrides.enums) m.enums = { ...m.enums, ...overrides.enums }
+  if (overrides.dashboard) m.dashboard = overrides.dashboard
   if (overrides.groups) m.groups = mergeGroups(m.groups, overrides.groups)
 
   let resources = m.resources

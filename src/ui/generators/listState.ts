@@ -84,6 +84,11 @@ function save(name: string, state: ListUiState) {
   }
 }
 
+/** Has the list open with these filters alone, whatever it was showing before. */
+export function presetListState(model: ResourceModel, filters: FilterDraft) {
+  save(model.spec.name, { ...defaultState(model), filters })
+}
+
 export interface ListStateApi {
   state: ListUiState
   setPage: (page: number) => void

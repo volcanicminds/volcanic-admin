@@ -600,6 +600,7 @@ interface ManifestOverrides<FM extends FieldMap = FieldMap> {
   enums?: Record<string, EnumOption[]>
   groups?: GroupSpec[]                    // merge by name, new ones appended
   cardDefaults?: { cardColumns?: number; cardMinWidth?: number; cardMaxWidth?: number }
+  dashboard?: DashboardSpec               // the landing page, section 15
   resources?: { [R in keyof FM]?: ResourceOverride<Extract<FM[R], string>> }
   addResources?: ResourceSpec[]
   excludeResources?: Array<Extract<keyof FM, string>>
@@ -857,6 +858,32 @@ fields the manifest no longer has are dropped, a name saved again (any case) is 
 Sort: `list.sort` (or the sortable fields) drives a "sort by" select with an asc and desc toggle;
 `defaultSort` seeds it. Search: `resource.search.fields` enables the global search box (section 14).
 
+### Dashboard
+
+Source: `buildDashboard` in `src/engine/interpreter.ts`, `src/ui/views/DashboardView.tsx`,
+`dashboard.ts`. Declared in the overrides, never emitted by the backend:
+
+```ts
+interface DashboardSpec {
+  label?: I18nKey      // default 'dashboard.title'
+  icon?: string        // default 'dashboard'
+  columns?: number     // 1 to 4, default 4
+  widgets: Array<
+    | { kind: 'stat'; resource: string; label?: I18nKey; filters?: Record<string, unknown>; colSpan?: number }
+    | { kind: 'chart'; resource: string; by: string; months?: number; label?: I18nKey; filters?: Record<string, unknown>; colSpan?: number }
+  >
+}
+```
+
+Mounted at `/dashboard` with the first sidebar entry; it is the home unless a custom route has
+`index: true`, and a custom route at `/dashboard` replaces it. `filters` has the shape of the
+Filters dialog (`string[]` for enum and relation, boolean, `{ min, max }`). `by` is an enum with
+options, a boolean, or a date split by month in the browser's zone (`months` 1 to 24, default 6).
+Every number is the `total` of a one-record page: one request per stat and per bar; no sums. It
+links to the list with those filters when every filtered field is `filterable`. Widgets on lists the
+roles cannot read are not requested; an unresolvable resource or field is left out with a
+`console.warn`.
+
 ---
 
 ## 16. Actions, destruction and export
@@ -989,7 +1016,7 @@ tenantNotFound, tenantDestroyed, unavailable, invalidCredentials, passwordExpire
 copy, clone, remove, delete, cancel, confirm, delete.confirmTitle, delete.confirmText,
 deleteMany.confirmTitle, bulk.done, bulk.failed), `list.*` (pageInfo, pageSize, prev, next,
 selected, selectAll, selectRow, clearSelection), `state.*` (loading, empty), `field.hint`, `form.saveError`,
-`validation.*` (required, pattern), `nav.*` (account, notices, count and the rest of the shell), `notices.*` (title,
+`validation.*` (required, pattern), `nav.*` (account, notices, count and the rest of the shell), `dashboard.*` (title, empty), `notices.*` (title,
 dialog.title, dialog.all, dialog.close, markAll, new, empty, failed, fallback, level.info,
 level.warning, error.seen), `unsaved.*`, `badge.featured`,
 `upload.*`, `tags.*`, `sort.*`, `filter.*`, `stepUp.*`, `login.*` (screens, stages, methods and

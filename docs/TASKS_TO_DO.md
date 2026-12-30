@@ -1,6 +1,6 @@
 # volcanic-admin, operational plan
 
-Last updated: 30 December 2026, 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 3.1, 3.2 and 3.3 closed, 1.1 done but for TypeScript 7; 28 December 2026, phase 3 from the code review; 2 December 2026, plan created.
+Last updated: 30 December 2026, 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 3.1, 3.2 and 3.3 closed, 1.1 done but for TypeScript 7; 28 December 2026, phase 3 from the code review; 2 December 2026, plan created.
 
 ## Context
 
@@ -74,9 +74,14 @@ that project, not here.
     the toolbar; kept per device, resource and tenant (`src/ui/generators/presets.ts`). In Chrome:
     saved, page reloaded with the session state cleared, one click left the one draft vehicle out of
     five; removal takes chip and stored entry away. 438 tests.
-- [ ] **2.7 Dashboard widgets.** Chart and stat widgets that compose a landing dashboard from the
+- [x] **2.7 Dashboard widgets.** Chart and stat widgets that compose a landing dashboard from the
   manifest, where today dashboards are hand-built pages. Verification: a dashboard declared
   without custom code renders in the browser.
+  - 30 December 2026: declared in the overrides (`dashboard`), since the backend emits only data:
+    totals of a list and bars by enum, boolean or month, each opening the list it counts. In Chrome
+    the demo dashboard renders at the home with no component written for it, the hidden vehicles (2)
+    and the subscribers of November (2) open lists of two, and it holds in light, dark and at 375
+    px. The demo data provider compared dates as numbers, now by their instant. 447 tests.
 - [ ] **2.8 Activity and audit log.** Optional generated tables for activity and change logs.
   Verification: a change made in the admin appears in the log with who and when.
 - [ ] **2.9 Hide the capabilities a widget already drives.** The upload and attachment routes an

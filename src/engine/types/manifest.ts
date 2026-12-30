@@ -126,7 +126,47 @@ export interface Manifest {
   resources: ResourceSpec[]
   /** Standalone "operation" sections — endpoints not bound to a resource. */
   capabilities?: CapabilitySpec[]
+  /** The landing page of the console. Presentation: it comes from the overrides, never from the backend. */
+  dashboard?: DashboardSpec
 }
+
+export interface DashboardSpec {
+  /** Title of the page and of its sidebar entry. Default `dashboard.title`. */
+  label?: I18nKey
+  /** Default `dashboard`. */
+  icon?: string
+  /** Columns on a wide screen, 1 to 4 (default 4); two on a medium one, one on a phone. */
+  columns?: number
+  widgets: DashboardWidgetSpec[]
+}
+
+interface DashboardWidgetBase {
+  /** The resource whose records are counted. */
+  resource: string
+  label?: I18nKey
+  /**
+   * Which records count, as the Filters dialog of the list holds them: a list of values for an enum
+   * or a relation, `true` or `false` for a boolean, `{ min, max }` for a number or a date.
+   */
+  filters?: Record<string, unknown>
+  /** Columns it takes (default 1 for a stat, 2 for a chart). */
+  colSpan?: number
+}
+
+/** How many records there are. */
+export interface StatWidgetSpec extends DashboardWidgetBase {
+  kind: 'stat'
+}
+
+/** How many records there are for each value of a field: an enum, a boolean, or a date by month. */
+export interface ChartWidgetSpec extends DashboardWidgetBase {
+  kind: 'chart'
+  by: string
+  /** For a date: how many months, the current one included, 1 to 24 (default 6). */
+  months?: number
+}
+
+export type DashboardWidgetSpec = StatWidgetSpec | ChartWidgetSpec
 
 export interface GroupSpec {
   name: string

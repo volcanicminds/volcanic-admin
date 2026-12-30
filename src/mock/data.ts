@@ -6,6 +6,11 @@ export interface Row {
 }
 
 const now = '2026-06-20T09:00:00Z'
+/** The first of a month, so that a demo opened on any day has something in the last ones. */
+const monthsAgo = (n: number) => {
+  const d = new Date()
+  return new Date(d.getFullYear(), d.getMonth() - n, 1).toISOString()
+}
 
 export const seed: Record<string, Row[]> = {
   brand: [
@@ -91,10 +96,10 @@ export const seed: Record<string, Row[]> = {
     }
   ],
   newsletter: [
-    { id: 'n1', email: 'alice@example.com', subscribedAt: '2026-06-14T16:07:04Z', privacyAccepted: true },
-    { id: 'n2', email: 'bob@example.com', subscribedAt: '2026-06-12T10:22:00Z', privacyAccepted: true },
-    { id: 'n3', email: 'carol@example.com', subscribedAt: '2026-06-10T08:00:00Z', privacyAccepted: true },
-    { id: 'n4', email: 'dave@example.com', subscribedAt: '2026-06-01T14:30:00Z', privacyAccepted: true }
+    { id: 'n1', email: 'alice@example.com', subscribedAt: monthsAgo(0), privacyAccepted: true },
+    { id: 'n2', email: 'bob@example.com', subscribedAt: monthsAgo(1), privacyAccepted: true },
+    { id: 'n3', email: 'carol@example.com', subscribedAt: monthsAgo(1), privacyAccepted: true },
+    { id: 'n4', email: 'dave@example.com', subscribedAt: monthsAgo(4), privacyAccepted: true }
   ],
   company: [
     {

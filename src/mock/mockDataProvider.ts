@@ -28,6 +28,9 @@ function expand(resource: string, row: Row): Row {
   return { ...row }
 }
 
+/** Where a value falls: a number as it is, a date by its instant. */
+const order = (v: unknown) => (typeof v === 'string' && Number.isNaN(Number(v)) ? Date.parse(v) : Number(v))
+
 function matchValue(row: Row, field: string, operator: string, value: any): boolean {
   const v = row[field]
   switch (operator) {
@@ -37,14 +40,16 @@ function matchValue(row: Row, field: string, operator: string, value: any): bool
       return String(v) !== String(value)
     case 'in':
       return (Array.isArray(value) ? value : String(value).split(',')).map(String).includes(String(v))
+    case 'overlap':
+      return Array.isArray(v) && (value as unknown[]).some((one) => v.includes(one))
     case 'gte':
-      return Number(v) >= Number(value)
+      return v != null && order(v) >= order(value)
     case 'lte':
-      return Number(v) <= Number(value)
+      return v != null && order(v) <= order(value)
     case 'gt':
-      return Number(v) > Number(value)
+      return v != null && order(v) > order(value)
     case 'lt':
-      return Number(v) < Number(value)
+      return v != null && order(v) < order(value)
     case 'contains':
       return String(v ?? '').toLowerCase().includes(String(value).toLowerCase())
     default:

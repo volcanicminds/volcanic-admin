@@ -8,6 +8,7 @@
  * resource fields (schema order). Field refs that don't resolve are skipped.
  */
 import type {
+  DashboardSpec,
   Manifest,
   ResourceSpec,
   FieldSpec,
@@ -17,6 +18,8 @@ import type {
 } from './types/manifest.js'
 import type {
   AdminModel,
+  DashboardModel,
+  DashboardWidget,
   ResourceModel,
   ResolvedField,
   ColumnModel,
@@ -33,10 +36,12 @@ const HEAVY_TYPES = ['text', 'richtext', 'json', 'image', 'file']
 /** Types whose form control is taller than one line. */
 const TALL_FORM_TYPES = ['text', 'textarea', 'richtext', 'json', 'image', 'file']
 
-function clampColumns(n: number | undefined): number {
-  const v = Math.round(n ?? 2)
-  return Math.min(4, Math.max(1, Number.isFinite(v) ? v : 2))
+function clampTo(n: number | undefined, fallback: number, max: number): number {
+  const v = Math.round(n ?? fallback)
+  return Math.min(max, Math.max(1, Number.isFinite(v) ? v : fallback))
 }
+
+const clampColumns = (n: number | undefined) => clampTo(n, 2, 4)
 
 function resolveField(field: FieldSpec, enums: Manifest['enums']): ResolvedField {
   let options: EnumOption[] | undefined
@@ -230,6 +235,31 @@ function buildResourceModel(spec: ResourceSpec, manifest: Manifest): ResourceMod
   }
 }
 
+const CHART_TYPES = ['enum', 'boolean', 'date', 'datetime']
+
+/** A widget that cannot be drawn is reported and left out: the others still are. */
+function buildDashboard(spec: DashboardSpec, resource: AdminModel['resource']): DashboardModel {
+  const columns = clampTo(spec.columns, 4, 4)
+  const widgets = spec.widgets.flatMap((w): DashboardWidget[] => {
+    const skip = (why: string) => {
+      console.warn(`[volcanic-admin] dashboard ${w.kind} on "${w.resource}" left out: ${why}`)
+      return []
+    }
+    const model = resource(w.resource)
+    if (!model || model.spec.singleton || !model.hasAction('list')) return skip('no such list')
+    const unknown = Object.keys(w.filters ?? {}).filter((name) => !model.field(name))
+    if (unknown.length > 0) return skip(`no field ${unknown.join(', ')} to filter by`)
+    const base = { kind: w.kind, model, label: w.label, filters: w.filters ?? {}, months: 6 }
+    if (w.kind === 'stat') return [{ ...base, colSpan: clampTo(w.colSpan, 1, columns) }]
+    const by = model.field(w.by)
+    if (!by || !CHART_TYPES.includes(by.type) || (by.type === 'enum' && !by.options?.length)) {
+      return skip(`"${w.by}" is not an enum with options, a boolean or a date`)
+    }
+    return [{ ...base, by, months: clampTo(w.months, 6, 24), colSpan: clampTo(w.colSpan, 2, columns) }]
+  })
+  return { label: spec.label ?? 'dashboard.title', icon: spec.icon ?? 'dashboard', columns, widgets }
+}
+
 export function interpretManifest(manifest: Manifest): AdminModel {
   // Lightweight runtime guard: the contract is Manifest v2 (full validation against
   // manifest.v2.schema.json runs at build time via scripts/validate-manifest.mjs).
@@ -239,10 +269,13 @@ export function interpretManifest(manifest: Manifest): AdminModel {
   const resources = manifest.resources.map((r) => buildResourceModel(r, manifest))
   const byName = new Map(resources.map((r) => [r.spec.name, r]))
 
+  const resource = (name: string) => byName.get(name)
+
   return {
     manifest,
     resources,
-    resource: (name) => byName.get(name),
+    resource,
+    ...(manifest.dashboard ? { dashboard: buildDashboard(manifest.dashboard, resource) } : {}),
     enum: (ref) => manifest.enums[ref]
   }
 }

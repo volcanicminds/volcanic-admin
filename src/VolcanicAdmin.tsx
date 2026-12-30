@@ -66,6 +66,7 @@ import {
   ForgotPasswordView,
   ResetPasswordView,
   AccountView,
+  DashboardView,
   NoticesProvider,
   NoticesDialog,
   NoticesView,
@@ -78,6 +79,9 @@ import {
   ThemeProvider
 } from './ui'
 import type { AdminNavItem, AdminBranding } from './ui'
+
+/** Where the declared dashboard is mounted. */
+const DASHBOARD_PATH = '/dashboard'
 
 /** A project-defined screen mounted inside the admin shell. */
 export interface AdminCustomRoute {
@@ -297,10 +301,13 @@ function AdminRuntime({ model, props }: { model: AdminModel; props: VolcanicAdmi
   const tenancy = useMemo(() => runtimeTenancy(manifest.tenancy, plane), [manifest.tenancy, plane])
 
   const customRoutes = props.routes ?? []
-  const navExtras: AdminNavItem[] = customRoutes
-    .filter((r) => r.nav)
-    .map((r) => ({ path: r.path, ...r.nav! }))
-  const indexRoute = customRoutes.find((r) => r.index)
+  // A route of the project at the same path replaces the generated page.
+  const dashboard = customRoutes.some((r) => r.path === DASHBOARD_PATH) ? undefined : model.dashboard
+  const navExtras: AdminNavItem[] = [
+    ...(dashboard ? [{ path: DASHBOARD_PATH, label: dashboard.label, icon: dashboard.icon }] : []),
+    ...customRoutes.filter((r) => r.nav).map((r) => ({ path: r.path, ...r.nav! }))
+  ]
+  const home = customRoutes.find((r) => r.index)?.path ?? (dashboard ? DASHBOARD_PATH : undefined)
 
   return (
     <I18nProvider
@@ -340,7 +347,7 @@ function AdminRuntime({ model, props }: { model: AdminModel; props: VolcanicAdmi
                     path="/login"
                     element={
                       <Authenticated key="login" fallback={<LoginView />}>
-                        <NavigateToResource />
+                        <Navigate to="/" replace />
                       </Authenticated>
                     }
                   />
@@ -360,17 +367,18 @@ function AdminRuntime({ model, props }: { model: AdminModel; props: VolcanicAdmi
                     <Route
                       index
                       element={
-                        indexRoute ? <Navigate to={indexRoute.path} replace /> : <NavigateToResource />
+                        home ? <Navigate to={home} replace /> : <NavigateToResource />
                       }
                     />
                     <Route path="/account" element={<AccountView />} />
+                    {dashboard && <Route path={DASHBOARD_PATH} element={<DashboardView dashboard={dashboard} />} />}
                     {customRoutes.map((r) => (
                       <Route key={r.path} path={r.path} element={r.element} />
                     ))}
                     {/* After the project's routes, so one of its own at `/notices` wins. */}
                     <Route path="/notices" element={<NoticesView />} />
                     {resourceRouteElements(model)}
-                    <Route path="*" element={<NavigateToResource />} />
+                    <Route path="*" element={<Navigate to="/" replace />} />
                   </Route>
                 </Routes>
                 <UnsavedChangesNotifier />

@@ -387,6 +387,9 @@ export default {
 
 ### 3.4 Custom pages & dashboards
 
+Totals and charts of the lists need no page: declare them in `overrides.dashboard`
+(`CONFIGURATION.md` §6.1). What follows is for everything else.
+
 `routes` mounts arbitrary screens inside the admin shell (sidebar + topbar). Add `nav` to
 show a sidebar entry, and `index: true` to make it the landing page (replacing the default
 redirect to the first resource). Pages can use any Refine hook against the same data layer:

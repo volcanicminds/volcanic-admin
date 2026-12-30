@@ -2,6 +2,10 @@
 import type { Dictionaries } from '@/engine'
 
 const it: Record<string, string> = {
+  // dashboard
+  'dash.published': 'Veicoli pubblicati',
+  'dash.hidden': 'Veicoli non visibili',
+  'dash.subscribers': 'Iscritti per mese',
   // groups
   'group.catalog': 'Catalogo',
   'group.crm': 'CRM',
@@ -148,6 +152,9 @@ const it: Record<string, string> = {
 }
 
 const en: Record<string, string> = {
+  'dash.published': 'Published vehicles',
+  'dash.hidden': 'Hidden vehicles',
+  'dash.subscribers': 'Subscribers by month',
   'group.catalog': 'Catalog',
   'group.crm': 'CRM',
   'group.settings': 'Settings',

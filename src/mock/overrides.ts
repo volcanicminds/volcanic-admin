@@ -9,6 +9,16 @@ import type { ManifestOverrides } from '@/engine'
  */
 export const mockOverrides: ManifestOverrides = {
   cardDefaults: { cardMinWidth: 240, cardMaxWidth: 340 },
+  dashboard: {
+    widgets: [
+      { kind: 'stat', resource: 'vehicle' },
+      { kind: 'stat', resource: 'vehicle', label: 'dash.published', filters: { status: ['published'] } },
+      { kind: 'stat', resource: 'vehicle', label: 'dash.hidden', filters: { visible: false } },
+      { kind: 'stat', resource: 'brand' },
+      { kind: 'chart', resource: 'vehicle', by: 'status' },
+      { kind: 'chart', resource: 'newsletter', by: 'subscribedAt', label: 'dash.subscribers', months: 6 }
+    ]
+  },
   resources: {
     brand: {
       detail: 'edit',
@@ -124,7 +134,7 @@ export const mockOverrides: ManifestOverrides = {
     newsletter: {
       fields: {
         email: { sortable: true },
-        subscribedAt: { sortable: true, operators: ['ge', 'le', 'between'] }
+        subscribedAt: { sortable: true, filterable: true, operators: ['ge', 'le', 'between'] }
       },
       list: {
         layouts: ['table', 'card'],

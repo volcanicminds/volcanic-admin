@@ -123,10 +123,30 @@ export interface ResourceModel {
   actions: CapabilitySpec[]
 }
 
+export interface DashboardWidget {
+  kind: 'stat' | 'chart'
+  model: ResourceModel
+  label?: string
+  filters: Record<string, unknown>
+  colSpan: number
+  /** The field a chart splits the records by. */
+  by?: ResolvedField
+  months: number
+}
+
+export interface DashboardModel {
+  label: string
+  icon: string
+  columns: number
+  widgets: DashboardWidget[]
+}
+
 export interface AdminModel {
   manifest: Manifest
   resources: ResourceModel[]
   resource(name: string): ResourceModel | undefined
+  /** The landing page the project declared; a widget whose resource or field does not resolve is left out. */
+  dashboard?: DashboardModel
   /** Resolve a shared enum by name. */
   enum(ref: string): EnumOption[] | undefined
 }

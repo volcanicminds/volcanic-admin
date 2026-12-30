@@ -87,6 +87,7 @@ export const overrides: ManifestOverrides = { … }
 | `enums` | `Record<string, EnumOption[]>` | Replaces the named shared enum. |
 | `groups` | `GroupSpec[]` | Merge by `name`, append new. Sidebar sections. |
 | `cardDefaults` | `{ cardColumns?, cardMinWidth?, cardMaxWidth? }` | Card sizing applied to every resource with a card layout that sets **none** of its own card sizing. |
+| `dashboard` | `DashboardSpec` | The landing page: totals and charts of the lists (see §6.1). |
 | `resources` | `Record<name, ResourceOverride>` | Patch resources by name (see §3). |
 | `addResources` | `ResourceSpec[]` | Append resources absent from the generated manifest. |
 | `excludeResources` | `string[]` | Drop resources from the panel (still live on the BE). |
@@ -405,6 +406,39 @@ it is `{}`, still sent, as a route with a body schema refuses a request without 
   (`multiple`) `overlap` ("any of") and `arrayContains` ("all of"). (`raw` is never exposed.)
 
 ---
+
+### 6.1 Dashboard
+
+`overrides.dashboard` declares the landing page, with no component to write. It is mounted at
+`/dashboard`, heads the sidebar and opens first after the login; a route of the project marked
+`index` stays the home, and one at `/dashboard` replaces the page.
+
+```ts
+dashboard: {
+  columns: 4,                                   // 1 to 4 on a wide screen (default 4)
+  widgets: [
+    { kind: 'stat', resource: 'vehicle' },
+    { kind: 'stat', resource: 'vehicle', label: 'dash.hidden', filters: { visible: false } },
+    { kind: 'chart', resource: 'vehicle', by: 'status' },
+    { kind: 'chart', resource: 'newsletter', by: 'subscribedAt', months: 12, colSpan: 4 }
+  ]
+}
+```
+
+- `stat` shows how many records there are. `chart` shows how many for each value of the field in
+  `by`: an enum with options, a boolean, or a date split by month (`months`, 1 to 24, default 6,
+  the current one included, cut in the zone of the browser).
+- `filters` takes what the Filters dialog would hold: `{ status: ['draft'] }` for an enum or a
+  relation, `{ visible: false }` for a boolean, `{ price: { min: 10, max: 20 } }` for a number or a
+  date.
+- A number is the total the backend sends with a page of one record: one request per stat and per
+  bar. It counts records; sums and averages need a route of the backend and a custom page.
+- It opens the list on the records it counted when all the fields it filters by are `filterable`;
+  otherwise it is plain text, since the list could not show the filter in force.
+- A widget on a list the user may not read is not drawn. One whose resource or field does not
+  exist is left out with a warning in the browser console.
+- `label` (default the plural of the resource, with the field for a chart), `icon` and `label` of
+  the page itself, and `colSpan` (default 1 for a stat, 2 for a chart) are optional.
 
 ## 7. Widgets
 
