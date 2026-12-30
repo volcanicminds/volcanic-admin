@@ -18,6 +18,7 @@ export const mockOverrides: ManifestOverrides = {
       list: {
         layouts: ['table', 'card'],
         defaultLayout: 'card',
+        count: true,
         sort: ['name', 'createdAt'],
         table: { columns: [{ field: 'name' }, { field: 'createdAt' }] },
         card: { align: 'center', image: 'logoUrl', title: 'name' }
@@ -42,6 +43,7 @@ export const mockOverrides: ManifestOverrides = {
       list: {
         layouts: ['table', 'card'],
         defaultLayout: 'card',
+        count: true,
         sort: ['importance', 'monthlyVatExcl', 'brand', 'name'],
         table: {
           columns: [

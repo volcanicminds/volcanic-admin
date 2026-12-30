@@ -1,6 +1,6 @@
 # volcanic-admin, operational plan
 
-Last updated: 30 December 2026, 3.1, 3.2 and 3.3 closed, 1.1 done but for TypeScript 7; 28 December 2026, phase 3 from the code review; 2 December 2026, plan created.
+Last updated: 30 December 2026, 2.1, 2.2, 3.1, 3.2 and 3.3 closed, 1.1 done but for TypeScript 7; 28 December 2026, phase 3 from the code review; 2 December 2026, plan created.
 
 ## Context
 
@@ -32,11 +32,18 @@ that project, not here.
 
 ## Phase 2, ideas
 
-- [ ] **2.1 Compact user identity in the topbar.** `firstName` and the abbreviated last name
+- [x] **2.1 Compact user identity in the topbar.** `firstName` and the abbreviated last name
   (`Mario R.`) instead of the full name. Verification: the topbar in the browser.
-- [ ] **2.2 Per-list count chip in the sidebar.** The total of records next to each resource,
+  - 30 December 2026: in Chrome the demo shows `Admin A.` in the topbar, and the full name and the
+    email at the head of its menu. Without both names the username stands in, then the email
+    (`test/ui/layout/identityName.test.ts`).
+- [x] **2.2 Per-list count chip in the sidebar.** The total of records next to each resource,
   refreshed when its list opens, only if the count is cheap. Verification: the chip in the
   browser matches the list total after a create and a delete.
+  - 30 December 2026: asked for by the project with `list.count`, off by default because the backend
+    counts the table. In Chrome the chip of the brands and the total of the list both read 5, 6
+    after a create and 5 after a delete; the text has a contrast of 4.7:1 in the light theme and
+    5.8:1 in the dark one.
 - [ ] **2.3 Always-edit detail mode.** An opt-in where a resource has no read-only `show` view and
   `…/edit/:id` is the only detail screen. Verification: a resource with the option opens its rows
   in edit, one without keeps `show`.

@@ -79,6 +79,8 @@ export interface FormSection {
 export interface ListConfig {
   layouts: ListLayout[]
   defaultLayout: ListLayout
+  /** The sidebar shows how many records there are. */
+  count: boolean
 }
 
 export interface ResourceModel {

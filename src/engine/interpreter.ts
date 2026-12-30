@@ -202,7 +202,11 @@ function buildResourceModel(spec: ResourceSpec, manifest: Manifest): ResourceMod
     columns,
     card,
     formSections,
-    list: { layouts, defaultLayout },
+    list: {
+      layouts,
+      defaultLayout,
+      count: spec.list?.count === true && !spec.singleton && !!crud('list')
+    },
     formColumns: clampColumns(spec.form?.columns),
     sortFields,
     filterFields,

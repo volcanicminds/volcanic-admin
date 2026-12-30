@@ -328,14 +328,23 @@ describe('interpretManifest: form sections', () => {
 
 describe('interpretManifest: list config, sort and filter fields', () => {
   it("defaults the layouts to ['table'] and the default layout to the first one", () => {
-    expect(modelOf(resource({ name: 'r' })).list).toEqual({ layouts: ['table'], defaultLayout: 'table' })
+    expect(modelOf(resource({ name: 'r' })).list).toEqual({ layouts: ['table'], defaultLayout: 'table', count: false })
     expect(modelOf(resource({ name: 'r', list: { layouts: ['card', 'table'] } })).list).toEqual({
       layouts: ['card', 'table'],
-      defaultLayout: 'card'
+      defaultLayout: 'card',
+      count: false
     })
     expect(modelOf(resource({ name: 'r', list: { layouts: ['card', 'table'], defaultLayout: 'table' } })).list.defaultLayout).toBe(
       'table'
     )
+  })
+
+  it('counts the records in the sidebar only where the project asks and there is a list to count', () => {
+    const count = (extra: Partial<ResourceSpec>) => modelOf(resource({ name: 'r', list: { count: true }, ...extra })).list.count
+    expect(count({ capabilities: [cap('list')] })).toBe(true)
+    expect(count({ capabilities: [cap('list', { enabled: false })] })).toBe(false)
+    expect(count({ capabilities: [cap('list')], singleton: true })).toBe(false)
+    expect(count({ capabilities: [cap('list')], list: {} })).toBe(false)
   })
 
   const fields: FieldSpec[] = [

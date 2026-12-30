@@ -310,6 +310,9 @@ export interface ListViewSpec<F extends string = string> {
   /** Field names offered in the "sort by" control, in order. A relation
    *  tie-breaks by the row's title. Absent → the sortable fields. */
   sort?: F[]
+  /** Show the total of records beside the resource in the sidebar. Off by default: it costs one
+   *  counted query when the console opens and one each time the list does. */
+  count?: boolean
   table?: TableViewSpec<F>
   card?: CardViewSpec<F>
 }

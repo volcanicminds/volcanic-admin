@@ -19,13 +19,7 @@ import {
 import { MobileNav, Sidebar } from './Sidebar'
 import { TenantSwitcher } from './TenantSwitcher'
 import { PageErrorBoundary } from './PageErrorBoundary'
-
-interface Identity {
-  firstName?: string
-  lastName?: string
-  email?: string
-  username?: string
-}
+import { compactName, fullName, type Identity } from './identityName'
 
 export function AdminLayout() {
   const { data: identity } = useGetIdentity<Identity>()
@@ -34,11 +28,7 @@ export function AdminLayout() {
   const { pathname } = useLocation()
   const navigate = useNavigate()
 
-  const name =
-    [identity?.firstName, identity?.lastName].filter(Boolean).join(' ') ||
-    identity?.username ||
-    identity?.email ||
-    t('nav.user')
+  const name = fullName(identity) || t('nav.user')
 
   return (
     <div className="flex h-screen overflow-hidden">
@@ -67,12 +57,17 @@ export function AdminLayout() {
             )}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="sm">
-                  {name}
+                <Button variant="ghost" size="sm" title={name}>
+                  {compactName(identity) || name}
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-48">
-                <DropdownMenuLabel className="truncate">{identity?.email ?? name}</DropdownMenuLabel>
+                <DropdownMenuLabel>
+                  <div className="truncate">{name}</div>
+                  {identity?.email && identity.email !== name && (
+                    <div className="truncate text-xs font-normal text-muted-foreground">{identity.email}</div>
+                  )}
+                </DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={() => navigate('/account')}>
                   <UserCog className="h-4 w-4" /> {t('nav.account')}

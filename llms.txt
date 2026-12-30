@@ -636,6 +636,8 @@ sortable fields except `json`, `image`, `file`.
 - `layouts?: ('table' | 'card')[]` (default `['table']`; more than one shows a toggle).
 - `defaultLayout?` (default the first of `layouts`).
 - `sort?: F[]`: fields of the "sort by" control; a relation tie-breaks by the row title.
+- `count?: boolean` (default false): the unfiltered total beside the resource in the sidebar; one
+  counted query at boot and one each time the list opens. Not for singletons or without `list`.
 - `table?: { columns?: ColumnSpec<F>[] }`, `ColumnSpec = { field, label?, align?: 'left' | 'center' | 'right', width?: number, full?: boolean }`.
   An id column (`id`, any `uuid` field, or a `string` field named `*Id` that is not a relation) shows the last 8 characters of an id longer than 12 (whole value on hover, a copy
   button) unless `full: true`. A `json` value reads as `key: value` pairs and comma-joined lists,
@@ -908,6 +910,8 @@ route enforces its own gate.
 
 ## 18. Runtime behaviors
 
+- The topbar names the person signed in as `Mario R.`; the full name is the button's title and
+  heads its menu, above the email. Without a first and a last name: the username, then the email.
 - Sticky toolbars: form and show views pin the title and action bar under the top bar. On the
   show view the first three custom row actions are buttons and the rest go into an "Actions"
   menu (`RowActions` prop `inline`); an action drawn by its own component stays a button.
@@ -975,7 +979,7 @@ tenantNotFound, tenantDestroyed, unavailable, invalidCredentials, passwordExpire
 copy, clone, remove, delete, cancel, confirm, delete.confirmTitle, delete.confirmText,
 deleteMany.confirmTitle, bulk.done, bulk.failed), `list.*` (pageInfo, pageSize, prev, next,
 selected, selectAll, selectRow, clearSelection), `state.*` (loading, empty), `form.saveError`,
-`validation.*` (required, pattern), `nav.account`, `nav.notices`, `notices.*` (title,
+`validation.*` (required, pattern), `nav.*` (account, notices, count and the rest of the shell), `notices.*` (title,
 dialog.title, dialog.all, dialog.close, markAll, new, empty, failed, fallback, level.info,
 level.warning, error.seen), `unsaved.*`, `badge.featured`,
 `upload.*`, `tags.*`, `sort.*`, `filter.*`, `stepUp.*`, `login.*` (screens, stages, methods and

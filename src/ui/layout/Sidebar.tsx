@@ -16,6 +16,7 @@ import { Button } from '@/ui/components/ui/button'
 import { Icon } from './icons'
 import { activeNavPath } from './activeNav'
 import { BrandMark } from './BrandMark'
+import { CountChip } from './CountChip'
 import { useAdminConfig } from '@/ui/config'
 import { useNotices } from '@/ui/notices/NoticesProvider'
 
@@ -165,6 +166,9 @@ function SidebarBody({ collapsed }: { collapsed: boolean }) {
       >
         <Icon name={res.spec.icon} fallbackLabel={label} className="h-4 w-4 shrink-0" />
         {!collapsed && <span className="truncate">{label}</span>}
+        {!collapsed && res.list.count && (
+          <CountChip resource={res.spec.name} open={res.spec.path === activePath} />
+        )}
       </NavLink>
     )
   }

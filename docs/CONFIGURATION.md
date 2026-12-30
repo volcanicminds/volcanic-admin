@@ -141,10 +141,17 @@ list: {
   sort?: string[]                    // "sort by" options, in order (a relation
                                      //   tie-breaks by the row title). Absent →
                                      //   the sortable fields.
+  count?: boolean                    // the total beside the resource in the sidebar
   table?: { columns?: ColumnSpec[] } // ordered allowlist of columns
   card?: CardViewSpec                // card-grid layout + field slots
 }
 ```
+
+**`count`** is off by default because it is not free: the backend counts the whole table once
+when the console opens and once each time the list does. Ask for it on the resources whose
+count is cheap. The number is the total of the list with no filter; a create or a delete made
+in the console updates it, a change made elsewhere shows when the list opens again. A resource
+without a `list` capability, or a `singleton`, shows none.
 
 **`ColumnSpec`** — a table column referencing a field by name + table-only
 presentation:
