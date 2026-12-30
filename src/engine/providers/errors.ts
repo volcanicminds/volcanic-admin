@@ -15,6 +15,7 @@
  * that is always there: `HIDE_ERROR_DETAILS` defaults to on in production and strips the
  * message, so a classifier that only reads prose classifies nothing where it matters most.
  */
+import { hasTranslation } from '../i18n.js'
 
 export interface ClassifiedError {
   /** Stable machine code for programmatic handling. */
@@ -54,13 +55,20 @@ const CODE_MESSAGES: Record<string, ClassifiedError> = {
   DESTRUCTION_EXPORT_FAILED: { code: 'destruction_export_failed', messageKey: 'destroy.error.exportFailed' }
 }
 
-/** Map a failed response (status + parsed body) to a user-safe message key. */
-export function classifyBackendError(status: number, body: unknown): ClassifiedError {
+/** The key a project's dictionary words a code of its own backend with: `error.PLAN_STALE`. */
+const keyOf = (code: string) => `error.${code}`
+
+/**
+ * Map a failed response (status + parsed body) to a user-safe message key. `has` says which keys
+ * the dictionaries hold, so a code the engine does not know is worded by the project that does.
+ */
+export function classifyBackendError(status: number, body: unknown, has: (key: string) => boolean = hasTranslation): ClassifiedError {
   const code = typeof (body as any)?.code === 'string' ? (body as any).code : undefined
   if (code) {
     // Own keys only: the code comes from the response, and `constructor` or `toString` would
     // otherwise resolve to a member of Object.prototype.
     if (Object.hasOwn(CODE_MESSAGES, code)) return CODE_MESSAGES[code]
+    if (has(keyOf(code))) return { code, messageKey: keyOf(code) }
     // Every other QUERY_* is the same story for the operator: the list could not be read.
     if (code.startsWith('QUERY_')) return { code: 'invalid_query', messageKey: 'error.invalidQuery' }
   }
@@ -88,6 +96,8 @@ export function classifyBackendError(status: number, body: unknown): ClassifiedE
   if (status === 401 || status === 403) return { code: 'forbidden', messageKey: 'error.forbidden' }
   if (status === 404) return { code: 'not_found', messageKey: 'error.notFound' }
   if (status === 409) return { code: 'conflict', messageKey: 'error.conflict' }
+  if (status === 429) return { code: 'too_many_requests', messageKey: 'error.tooManyRequests' }
+  if (status === 503) return { code: 'unavailable', messageKey: 'error.unavailable' }
 
   // A clean validation/business message from the backend is fine to surface as-is;
   // raw DB noise is not — fall back to a generic message in that case.

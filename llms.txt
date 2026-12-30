@@ -749,13 +749,16 @@ one renewal on 401, one step-up on 403 `STEP_UP_REQUIRED`).
 | `custom` | any URL; a relative URL is prefixed with `apiUrl` only (not `apiBasePath`); `FormData` sent as multipart |
 
 Errors reach Refine as `HttpError` with `message` (translated), `code` (engine code),
-`statusCode`, `errors` and `remaining` when present. `classifyBackendError` reads the backend
+`serverCode` (the backend's own `code`, whatever the engine made of it: compare with this one),
+`statusCode`, `errors` and `remaining` when present. A project words a code of its own backend by
+putting `error.<CODE>` in its dictionaries (`'error.PLAN_STALE': '…'`): that text is the message,
+in toasts and forms alike, and `code` is then the backend's. `classifyBackendError` reads the backend
 `code` first: `TENANT_REQUIRED`, `TENANT_NOT_FOUND`, `TENANT_MISMATCH`, `SCOPE_MISMATCH`,
 `SCHEMA_BEHIND`, `TRACKING_FAILED`, `PASSWORD_TO_BE_CHANGED`, `AUTH_INVALID_CREDENTIALS`,
 `TENANT_DESTROYED`, the `DESTRUCTION_*` codes, and any `QUERY_*` (an invalid query, reported as
 `error.invalidQuery`). Without a known code it recognizes unique, foreign-key and not-null
-violations, maps 401 and 403, 404, 409, shows a clean backend message as is, and replaces raw
-database text with `error.generic`.
+violations, maps 401 and 403, 404, 409, 429 (`error.tooManyRequests`) and 503, shows a clean
+backend message as is, and replaces raw database text with `error.generic`.
 
 ---
 
@@ -1053,7 +1056,7 @@ From `@volcanicminds/admin`:
   type `TenantOption`.
 - Registry and i18n: `createOverrideRegistry`, `RegistryProvider`, `useRegistry`
   (`OverrideRegistry`, `OverrideKind`); `I18nProvider`, `useI18n`, `useT`, `translate`,
-  `defaultDictionaries` (`Dictionary`, `Dictionaries`).
+  `hasTranslation`, `defaultDictionaries` (`Dictionary`, `Dictionaries`).
 - Notices: `NOTICES_PATH`, `SEEN_BATCH`, `loadNotices`, `markNoticesSeen`, `isNoticeList`,
   `sortNotices`, `composeNotice`, `noticeVars`, `formatNoticeValue`; types `Notice`,
   `NoticeLevel`, `NoticeList`, `NoticeRequest`, `NoticeTranslator`.

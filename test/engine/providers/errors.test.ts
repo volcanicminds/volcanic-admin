@@ -37,6 +37,17 @@ describe('classifyBackendError: backend machine code first', () => {
     expect(classifyBackendError(400, { code: 42, message: 'Name is too long' })).toEqual({ message: 'Name is too long' })
   })
 
+  it('gives a code the project words to its dictionary, whatever the status', () => {
+    const has = (key: string) => key === 'error.PLAN_STALE' || key === 'error.TENANT_REQUIRED'
+    expect(classifyBackendError(409, { code: 'PLAN_STALE', message: 'the plan changed' }, has)).toEqual({
+      code: 'PLAN_STALE',
+      messageKey: 'error.PLAN_STALE'
+    })
+    expect(classifyBackendError(409, { code: 'OTHER', message: 'the plan changed' }, has)).toEqual({ code: 'conflict', messageKey: 'error.conflict' })
+    // A code of the engine keeps the engine's own key, which a project can word already.
+    expect(classifyBackendError(400, { code: 'TENANT_REQUIRED' }, has)).toEqual({ code: 'tenant_required', messageKey: 'error.tenantRequired' })
+  })
+
   it('does not resolve codes through the object prototype', () => {
     expect(classifyBackendError(400, { code: 'constructor', message: 'Bad input' })).toEqual({ message: 'Bad input' })
   })
@@ -75,6 +86,14 @@ describe('classifyBackendError: HTTP status and fallbacks', () => {
     expect(classifyBackendError(403, { message: 'nope' })).toEqual({ code: 'forbidden', messageKey: 'error.forbidden' })
     expect(classifyBackendError(404, { message: 'missing' })).toEqual({ code: 'not_found', messageKey: 'error.notFound' })
     expect(classifyBackendError(409, { message: 'stale' })).toEqual({ code: 'conflict', messageKey: 'error.conflict' })
+  })
+
+  it('asks to wait on 429 and 503', () => {
+    expect(classifyBackendError(429, { message: 'Rate limit exceeded, retry in 1 minute' })).toEqual({
+      code: 'too_many_requests',
+      messageKey: 'error.tooManyRequests'
+    })
+    expect(classifyBackendError(503, { code: 'BUSY', message: 'no connection' })).toEqual({ code: 'unavailable', messageKey: 'error.unavailable' })
   })
 
   it('surfaces a clean backend message verbatim', () => {

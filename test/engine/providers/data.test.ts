@@ -158,6 +158,13 @@ describe('data provider: getList paged and errors', () => {
     })
   })
 
+  it("carries the backend's own code beside the engine's, and none when there was none", async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ code: 'PLAN_STALE', message: 'x' }), { status: 409 })))
+    await expect(getAll()).rejects.toMatchObject({ code: 'conflict', serverCode: 'PLAN_STALE', message: translate('error.conflict') })
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ message: 'x', code: 42 }), { status: 409 })))
+    await expect(getAll()).rejects.not.toHaveProperty('serverCode')
+  })
+
   it('passes the attempts left through and falls back to the status text on a non-JSON body', async () => {
     vi.stubGlobal(
       'fetch',

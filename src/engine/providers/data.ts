@@ -71,9 +71,11 @@ export function createVolcanicDataProvider(opts: VolcanicDataProviderOptions): D
       }
       // Humanize: never leak raw driver/SQL text into the UI (see errors.ts).
       const classified = classifyBackendError(res.status, body ?? res.statusText)
-      const error: HttpError & { code?: string; remaining?: number } = {
+      const error: HttpError & { code?: string; serverCode?: string; remaining?: number } = {
         message: classified.message ?? translate(classified.messageKey),
         code: classified.code,
+        // The backend's own code, whatever the engine made of it: what a component compares with.
+        ...(typeof body?.code === 'string' ? { serverCode: body.code } : {}),
         statusCode: res.status,
         errors: body?.errors,
         // Attempts left on a code, as data: the caller words it, the backend's prose is for logs.

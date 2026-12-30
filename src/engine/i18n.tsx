@@ -49,6 +49,13 @@ export function translate(key?: string, vars?: Record<string, string | number>):
   return activeTranslate(key, vars)
 }
 
+let activeHas: I18nContextValue['has'] = () => false
+
+/** Whether the active dictionaries hold the key, outside the React tree. */
+export function hasTranslation(key: string): boolean {
+  return activeHas(key)
+}
+
 export interface I18nProviderProps {
   dictionaries: Dictionaries
   defaultLocale: string
@@ -110,7 +117,9 @@ export function I18nProvider({
   // Mirror the active translate fn for non-React consumers (see `translate`).
   useEffect(() => {
     activeTranslate = value.t
+    activeHas = value.has
     return () => {
+      activeHas = () => false
       activeTranslate = (key) => (key ? humanize(key) : '')
     }
   }, [value])
@@ -147,6 +156,7 @@ export const defaultDictionaries: Dictionaries = {
     'error.tenantNotFound': 'That workspace does not exist or is not active.',
     'error.tenantDestroyed': 'That workspace was destroyed and can no longer be changed.',
     'error.unavailable': 'Temporarily unavailable. Try again shortly.',
+    'error.tooManyRequests': 'Too many requests in a short time. Wait a minute and try again.',
     'error.invalidCredentials': 'Wrong email or password.',
     'error.passwordExpired': 'Your password has expired: set a new one.',
     'error.generic': 'Something went wrong. Please try again.',
@@ -421,6 +431,7 @@ export const defaultDictionaries: Dictionaries = {
     'error.tenantNotFound': 'Spazio di lavoro inesistente o non attivo.',
     'error.tenantDestroyed': 'Quello spazio di lavoro è stato distrutto e non si può più modificare.',
     'error.unavailable': 'Momentaneamente non disponibile. Riprova fra poco.',
+    'error.tooManyRequests': 'Troppe richieste in poco tempo. Attendi un minuto e riprova.',
     'error.invalidCredentials': 'Email o password errate.',
     'error.passwordExpired': 'La password è scaduta: impostane una nuova.',
     'error.generic': 'Si è verificato un errore. Riprova.',

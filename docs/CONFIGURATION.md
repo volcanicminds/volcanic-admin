@@ -520,7 +520,9 @@ needed. Every literal key the engine and the ui translate is among them, in both
 locales: `test/engine/i18n.test.ts` reads the sources and fails on a missing one.
 
 - `error.*`: `unique`, `reference`, `required`, `forbidden`, `notFound`,
-  `conflict`, `generic` (used by `classifyBackendError` to humanize BE errors).
+  `conflict`, `unavailable`, `tooManyRequests`, `generic` (used by `classifyBackendError` to
+  humanize BE errors). A project adds `error.<CODE>` for a code of its own backend: the text is
+  shown wherever that refusal is, and the thrown error carries the code as `serverCode`.
 - `meta.*`: `id`, `createdAt`, `updatedAt`.
 - `action.*`: `copy`, `clone`, `remove` (plus view-level `new`, `search`, `back`,
   `edit`, `save`, `cancel`, `delete`, `delete.confirmTitle`, `delete.confirmText`,
