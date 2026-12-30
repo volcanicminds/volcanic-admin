@@ -2,23 +2,19 @@
  * Generated detail (show) view. Renders the record as grouped read-only fields,
  * reusing the form sections for layout coherence with edit.
  */
-import { useState, type ReactNode } from 'react'
-import { useOne, useNavigation, useDelete } from '@refinedev/core'
-import { useParams, useNavigate } from 'react-router'
-import { Pencil, ArrowLeft, Trash2, CopyPlus } from 'lucide-react'
+import { useState } from 'react'
+import { useOne, useNavigation } from '@refinedev/core'
+import { useParams } from 'react-router'
+import { Pencil, ArrowLeft } from 'lucide-react'
 import { Button } from '@/ui/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/ui/components/ui/card'
-import { ConfirmDialog } from '@/ui/components/ConfirmDialog'
 import { useT } from '@/engine'
 import type { ResolvedField, ResourceModel } from '@/engine'
 import { cn } from '@/lib/utils'
-import { CopyButton, FieldValue, isEmptyValue } from '@/ui/widgets/display'
-import { RowActions } from '@/ui/actions/ActionButtons'
-import { buildCloneSeed, CLONE_STATE_KEY } from './cloneSeed'
+import { FieldValue, isEmptyValue } from '@/ui/widgets/display'
+import { DetailActions, RecordMeta, recordTitle } from './detail'
 import { detailColumns, detailGridClass, fieldSpanClass, PAGE_BAR } from './layout'
-import { useRecordDocumentTitle, resolveFields } from './documentTitle'
-
-type Translate = (key?: string, vars?: Record<string, string | number>) => string
+import { useRecordDocumentTitle } from './documentTitle'
 
 /** Fields the meta strip draws when the record has them, so the sections skip them. */
 const META_FIELDS = new Set(['id', 'createdAt', 'updatedAt'])
@@ -34,51 +30,11 @@ function stacked(field: ResolvedField, value: unknown): boolean {
   return ['text', 'richtext', 'image', 'file'].includes(field.type)
 }
 
-/** Compact meta strip for the read-only system fields (id + timestamps). The id
- * carries a copy-to-clipboard button; created/updated are shown when present;
- * `extra` closes the strip on its right. */
-function RecordMeta({ record, t, extra }: { record: Record<string, any>; t: Translate; extra?: ReactNode }) {
-  const id = record.id
-  const created = record.createdAt
-  const updated = record.updatedAt
-  if (id == null && created == null && updated == null && !extra) return null
-
-  const fmt = (v: unknown) => {
-    const d = new Date(v as string)
-    return isNaN(d.getTime()) ? String(v) : d.toLocaleString()
-  }
-  return (
-    <div className="flex flex-wrap items-center gap-x-6 gap-y-1 rounded-md border bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
-      {id != null && (
-        <div className="flex items-center gap-1.5">
-          <span className="font-medium">{t('meta.id')}</span>
-          <code className="font-mono text-[11px]">{String(id)}</code>
-          <CopyButton value={String(id)} t={t} />
-        </div>
-      )}
-      {created != null && (
-        <div>
-          <span className="font-medium">{t('meta.createdAt')}</span> {fmt(created)}
-        </div>
-      )}
-      {updated != null && (
-        <div>
-          <span className="font-medium">{t('meta.updatedAt')}</span> {fmt(updated)}
-        </div>
-      )}
-      {extra && <div className="ml-auto">{extra}</div>}
-    </div>
-  )
-}
-
 export function ShowView({ model }: { model: ResourceModel }) {
   const t = useT()
   const { id } = useParams()
-  const navigate = useNavigate()
   const { spec } = model
   const { list, edit } = useNavigation()
-  const { mutate: deleteOne } = useDelete()
-  const [confirmDelete, setConfirmDelete] = useState(false)
   const [showEmpty, setShowEmpty] = useState(false)
 
   const { data, isLoading } = useOne({ resource: spec.name, id })
@@ -86,20 +42,6 @@ export function ShowView({ model }: { model: ResourceModel }) {
 
   // Browser tab title: "<singular label> <record title>", e.g. "Veicolo BMW 320".
   useRecordDocumentTitle(model, record)
-
-  const canDelete = model.canDeleteAt('row')
-  const canClone = model.hasAction('create') && spec.clonable !== false
-
-  // Clone: open the create form pre-seeded with this record's writable values
-  // (carried in router state). The user reviews and saves, so unique fields like
-  // the name are corrected before insert rather than failing on a blind copy.
-  const clone = () => {
-    if (!record) return
-    // Absolute path (leading slash) so it resolves from the router root, not the
-    // current /show/:id location; react-router applies any basename.
-    const base = `/${spec.path.replace(/^\/+/, '')}`
-    navigate(`${base}/create`, { state: { [CLONE_STATE_KEY]: buildCloneSeed(model, record) } })
-  }
 
   // A write-only field has no value to read back, and a meta field already sits in the strip.
   const shown = (field: ResolvedField) =>
@@ -111,10 +53,7 @@ export function ShowView({ model }: { model: ResourceModel }) {
     ? sections.reduce((n, s) => n + s.fields.filter((f) => isEmptyValue(record, f)).length, 0)
     : 0
 
-  // Relation-aware: a relation in titleField resolves to its titleField (e.g.
-  // brand → "BMW"), never "[object Object]" or the raw foreign key.
-  const title =
-    (record && resolveFields(model, record, spec.titleField ?? 'name')) || t(spec.label.singular)
+  const title = recordTitle(model, record) || t(spec.label.singular)
 
   return (
     <div className="space-y-6">
@@ -125,29 +64,19 @@ export function ShowView({ model }: { model: ResourceModel }) {
           <Button variant="outline" onClick={() => list(spec.name)}>
             <ArrowLeft /> {t('action.back')}
           </Button>
-          {record && <RowActions model={model} record={record} t={t} compact={false} inline={3} />}
-          {canClone && (
-            <Button variant="outline" onClick={clone}>
-              <CopyPlus /> {t('action.clone')}
-            </Button>
-          )}
-          {model.hasAction('update') && (
-            <Button onClick={() => id && edit(spec.name, id)}>
-              <Pencil /> {t('action.edit')}
-            </Button>
-          )}
-          {canDelete && (
-            <Button variant="destructive" onClick={() => setConfirmDelete(true)}>
-              <Trash2 /> {t('action.delete')}
-            </Button>
-          )}
+          <DetailActions model={model} record={record} id={id}>
+            {model.hasAction('update') && (
+              <Button onClick={() => id && edit(spec.name, id)}>
+                <Pencil /> {t('action.edit')}
+              </Button>
+            )}
+          </DetailActions>
         </div>
       </div>
 
       {record && (
         <RecordMeta
           record={record}
-          t={t}
           extra={
             emptyCount > 0 && (
               <Button
@@ -163,20 +92,6 @@ export function ShowView({ model }: { model: ResourceModel }) {
           }
         />
       )}
-
-      <ConfirmDialog
-        open={confirmDelete}
-        onOpenChange={setConfirmDelete}
-        title={t('action.delete.confirmTitle')}
-        description={t('action.delete.confirmText')}
-        confirmLabel={t('action.delete')}
-        cancelLabel={t('action.cancel')}
-        destructive
-        onConfirm={() => {
-          if (id) deleteOne({ resource: spec.name, id }, { onSuccess: () => list(spec.name) })
-          setConfirmDelete(false)
-        }}
-      />
 
       {record &&
         sections.map((section) => {

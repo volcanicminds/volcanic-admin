@@ -173,6 +173,7 @@ export function ListView({ model }: { model: ResourceModel }) {
     canShow: model.hasShow,
     onShow: (id: string) => show(spec.name, id),
     onEdit: (id: string) => edit(spec.name, id),
+    onOpen: model.detail && ((id: string) => (model.detail === 'edit' ? edit : show)(spec.name, id)),
     onDelete: (id: string) => setToDelete(id),
     selection
   }

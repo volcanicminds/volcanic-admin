@@ -120,8 +120,7 @@ export function ListCards({
   t,
   canEdit,
   canDelete,
-  canShow,
-  onShow,
+  onOpen,
   onEdit,
   onDelete,
   selection
@@ -198,11 +197,11 @@ export function ListCards({
             key={record.id}
             className={cn(
               'group overflow-hidden transition-shadow',
-              canShow && 'cursor-pointer hover:shadow-md',
+              onOpen && 'cursor-pointer hover:shadow-md',
               featured && 'ring-2 ring-amber-400 ring-offset-1',
               selected && 'ring-2 ring-primary ring-offset-1'
             )}
-            onClick={canShow ? () => onShow(record.id) : undefined}
+            onClick={onOpen ? () => onOpen(record.id) : undefined}
           >
             {hasImage && (
               <div className="relative">

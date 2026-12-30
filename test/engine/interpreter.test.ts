@@ -499,4 +499,27 @@ describe('toRefineResources', () => {
       ['listOnly', false]
     ])
   })
+
+  it('opens the records in edit where the project asks and the person may update', () => {
+    const crud = [cap('list'), cap('read'), cap('update')]
+    const model = interpretManifest(
+      manifest({
+        resources: [
+          resource({ name: 'plain', path: 'plain', capabilities: crud }),
+          resource({ name: 'edit', path: 'edit', capabilities: crud, detail: 'edit' }),
+          resource({ name: 'viewer', path: 'viewer', capabilities: [cap('list'), cap('read')], detail: 'edit' }),
+          resource({ name: 'single', path: 'single', capabilities: crud, detail: 'edit', singleton: true }),
+          resource({ name: 'listOnly', path: 'list-only', capabilities: [cap('list')] })
+        ]
+      })
+    )
+    expect(model.resources.map((r) => [r.spec.name, r.detail, r.hasShow])).toEqual([
+      ['plain', 'show', true],
+      ['edit', 'edit', false],
+      ['viewer', 'show', true],
+      ['single', 'show', true],
+      ['listOnly', undefined, false]
+    ])
+    expect(toRefineResources(model).find((r) => r.name === 'edit')?.show).toBeUndefined()
+  })
 })

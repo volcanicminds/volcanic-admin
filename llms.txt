@@ -498,6 +498,7 @@ never filters what the user can reach.
 | `capabilities` | `CapabilitySpec[]` | CRUD verbs and custom actions. |
 | `defaultSort` | `{ field: string; order: 'asc' \| 'desc' }[]` | |
 | `search` | `{ fields: string[]; operator?: FilterOperator }` | Presence enables the global search box. |
+| `detail` | `'show' \| 'edit'` | Default `'show'`. `'edit'`: rows open the form, there is no show view, a save stays on the record, the form header carries custom actions, clone and delete while nothing is edited. Without `update` the resource keeps `show`; ignored on singletons. |
 | `clonable` | `boolean` | Default true where `create` exists. |
 | `cloneReset` | `Record<string, unknown>` | Values forced on a clone (form field names; the foreign key for relations). |
 | `list`, `form` | `ListViewSpec`, `FormViewSpec` | Ordered view blocks, populated from overrides (section 11). |
@@ -920,7 +921,9 @@ route enforces its own gate.
   `updatedAt` sit in the meta strip, not among the fields; `writeOnly` fields are not shown.
   Empty fields (no value, empty string, list or map; a false boolean and a zero are values) are
   hidden behind a "Show empty fields (n)" toggle in the strip.
-- Saving a create or edit form redirects to the record's show view; singletons stay on their path.
+- Saving an edit opens the record's show view, or stays on the form for a singleton and for a
+  resource with `detail: 'edit'`; a create goes back to the list, or opens the record when images
+  were uploaded with it.
 - With no form groups, the default section keeps declaration order but puts the tall controls
   (`text`, `textarea`, `richtext`, `json`, `image`, `file`) after the short ones.
 - A page that throws while rendering shows `error.page` in the main area; menu and header stay

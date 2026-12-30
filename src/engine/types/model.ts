@@ -112,9 +112,11 @@ export interface ResourceModel {
   canDeleteAt(target: Exclude<ActionKind, 'collection'>): boolean
   /**
    * A detail page exists: a `read` capability loads the record, or the project draws the show
-   * view itself. Without one a list row leads nowhere, and offers no detail.
+   * view itself. False also where the records open in edit (`detail`).
    */
   hasShow: boolean
+  /** The screen a record opens in, `undefined` when no screen can. */
+  detail: 'show' | 'edit' | undefined
   /** Declared roles for a CRUD capability (v2), or undefined if absent. */
   roles(action: CrudAction): string[] | undefined
   /** Custom action capabilities (kind:'action'), enabled only. */

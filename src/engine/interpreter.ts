@@ -196,6 +196,11 @@ function buildResourceModel(spec: ResourceSpec, manifest: Manifest): ResourceMod
   const caps = spec.capabilities ?? []
   const crud = (action: CrudAction) => caps.find((c) => c.kind === action && c.enabled !== false)
 
+  // The option asks for the form as the detail: somebody the manifest gives no update to has no
+  // form to open, and keeps the read-only page.
+  const opensInEdit = spec.detail === 'edit' && !spec.singleton && !!crud('update')
+  const hasShow = !opensInEdit && (!!crud('read') || (!!spec.views?.show && spec.views.show !== 'auto'))
+
   return {
     spec,
     fields,
@@ -218,7 +223,8 @@ function buildResourceModel(spec: ResourceSpec, manifest: Manifest): ResourceMod
       const del = crud('delete')
       return !!del && actionsByTarget([del], target).length > 0
     },
-    hasShow: !!crud('read') || (!!spec.views?.show && spec.views.show !== 'auto'),
+    hasShow,
+    detail: opensInEdit ? 'edit' : hasShow ? 'show' : undefined,
     roles: (action) => crud(action)?.roles,
     actions: caps.filter((c) => c.kind === 'action' && c.enabled !== false)
   }

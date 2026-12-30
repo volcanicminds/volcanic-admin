@@ -440,6 +440,10 @@ export interface ResourceSpec {
    *  `{ status: 'draft' }` so a clone never inherits a published/archived state).
    *  Keys are form field names — the foreign key for relations. */
   cloneReset?: Record<string, unknown>
+  /** The screen a record opens in. `show` (default): the read-only detail, with a button to
+   *  edit. `edit`: the form is the only detail screen, and the show view does not exist. Whoever
+   *  cannot update keeps `show`. */
+  detail?: 'show' | 'edit'
   /** Ordered collection view (table + card). Populated from overrides. */
   list?: ListViewSpec
   /** Ordered form/show view. Populated from overrides. */

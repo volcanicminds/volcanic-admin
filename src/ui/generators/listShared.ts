@@ -11,9 +11,11 @@ export interface ListPresentationProps {
   t: TFunc
   canEdit: boolean
   canDelete: boolean
-  /** The record has a detail page: the row opens it and offers it. */
+  /** The record has a read-only page: the row offers it. */
   canShow: boolean
   onShow: (id: string) => void
+  /** Opens the detail of the record, read-only or in edit; absent when it has none. */
+  onOpen?: (id: string) => void
   onEdit: (id: string) => void
   onDelete: (id: string) => void
   /** The rows can be selected (a bulk delete or bulk action exists): each row offers a checkbox. */

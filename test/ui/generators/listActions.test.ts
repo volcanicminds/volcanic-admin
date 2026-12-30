@@ -41,4 +41,13 @@ describe('the buttons of a record in a list', () => {
     expect(html).toContain('aria-label="action.edit"')
     expect(html).toContain('aria-label="action.delete"')
   })
+
+  it.each([
+    ['cards', ListCards],
+    ['table', ListTable]
+  ])('%s: a record answers a click only where it has a screen to open', (_, List) => {
+    const html = (onOpen?: () => void) => renderToStaticMarkup(createElement(List as never, { ...props, onOpen } as never))
+    expect(html(nothing)).toContain('cursor-pointer')
+    expect(html()).not.toContain('cursor-pointer')
+  })
 })

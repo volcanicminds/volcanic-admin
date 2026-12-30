@@ -1,6 +1,6 @@
 # volcanic-admin, operational plan
 
-Last updated: 30 December 2026, 2.1, 2.2, 3.1, 3.2 and 3.3 closed, 1.1 done but for TypeScript 7; 28 December 2026, phase 3 from the code review; 2 December 2026, plan created.
+Last updated: 30 December 2026, 2.1, 2.2, 2.3, 3.1, 3.2 and 3.3 closed, 1.1 done but for TypeScript 7; 28 December 2026, phase 3 from the code review; 2 December 2026, plan created.
 
 ## Context
 
@@ -44,9 +44,14 @@ that project, not here.
     counts the table. In Chrome the chip of the brands and the total of the list both read 5, 6
     after a create and 5 after a delete; the text has a contrast of 4.7:1 in the light theme and
     5.8:1 in the dark one.
-- [ ] **2.3 Always-edit detail mode.** An opt-in where a resource has no read-only `show` view and
+- [x] **2.3 Always-edit detail mode.** An opt-in where a resource has no read-only `show` view and
   `…/edit/:id` is the only detail screen. Verification: a resource with the option opens its rows
   in edit, one without keeps `show`.
+  - 30 December 2026: asked for with `detail: 'edit'` on a resource; without the `update` capability
+    it keeps the read-only page. In Chrome a brand of the demo opens in edit, a cancel gives the
+    saved values back, a save stays on the record, clone and delete work from the header of the
+    form; a vehicle, without the option, still opens in `show`. Cases in
+    `test/engine/interpreter.test.ts` and `test/ui/generators/listActions.test.ts`.
 - [ ] **2.4 Per-field help tooltip.** An info icon next to a label that reveals the field's
   explanation, beside the inline `help` text. Verification: keyboard and pointer open it in the
   browser.

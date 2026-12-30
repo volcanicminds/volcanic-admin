@@ -8,7 +8,7 @@ import { useForm } from '@refinedev/react-hook-form'
 import { useBack, useDataProvider, useInvalidate, useNavigation } from '@refinedev/core'
 import { useLocation } from 'react-router'
 import { toast } from 'sonner'
-import { X, Save, AlertCircle } from 'lucide-react'
+import { ArrowLeft, X, Save, AlertCircle } from 'lucide-react'
 import { Button } from '@/ui/components/ui/button'
 import { Label } from '@/ui/components/ui/label'
 import { Card, CardContent, CardHeader, CardTitle } from '@/ui/components/ui/card'
@@ -18,6 +18,7 @@ import type { ResourceModel, ResolvedField } from '@/engine'
 import { FieldInput, fieldSeed, formFieldName } from '@/ui/widgets/inputs'
 import { uploadFiles, pendingFiles } from '@/ui/widgets/upload/rest'
 import { CLONE_STATE_KEY } from './cloneSeed'
+import { DetailActions, RecordMeta, recordTitle } from './detail'
 import { formPayload, formSectionsFor, hasUpload, versionCondition } from './formFields'
 import { detailColumns, sectionGridClass, fieldSpanClass, PAGE_BAR } from './layout'
 import { useRecordDocumentTitle } from './documentTitle'
@@ -111,6 +112,8 @@ export function AutoForm({ model, action, id, redirect = 'list', title }: AutoFo
   // Browser tab title on edit: "<singular label> <record title>" once the record
   // loads. Create keeps the route-level handler's "New <label>" title (no record).
   const record = query?.data?.data
+  // The only screen of the record: it carries what the show view would (see detail.tsx).
+  const isDetail = action === 'edit' && model.detail === 'edit'
   useRecordDocumentTitle(model, record, action === 'edit')
 
   // refine copies the fetched record into the form with setValue, which leaves the
@@ -137,6 +140,7 @@ export function AutoForm({ model, action, id, redirect = 'list', title }: AutoFo
   const navigateAfterSave = (savedId: unknown, values: Record<string, unknown>) => {
     // A resource without a detail page goes back to its list instead.
     if (redirect === 'show' && savedId != null && model.hasShow) show(model.spec.name, String(savedId))
+    else if (redirect === 'show' && isDetail) reset(values)
     else if (redirect === 'list' || redirect === 'show') list(model.spec.name)
     else reset(values)
   }
@@ -184,8 +188,10 @@ export function AutoForm({ model, action, id, redirect = 'list', title }: AutoFo
             edit(model.spec.name, String(savedId))
             return
           }
-          // Everything saved — show the record (its images are visible there).
-          show(model.spec.name, String(savedId))
+          // Everything saved: open the record (its images are visible there).
+          if (model.detail === 'edit') edit(model.spec.name, String(savedId))
+          else if (model.hasShow) show(model.spec.name, String(savedId))
+          else list(model.spec.name)
           return
         }
       }
@@ -213,62 +219,78 @@ export function AutoForm({ model, action, id, redirect = 'list', title }: AutoFo
   const submit = handleSubmit(onValid, onInvalid)
 
   return (
-    <form onSubmit={submit} className="space-y-6">
+    <div className="space-y-6">
       {/* In-app navigation while the form is dirty gets a styled confirm modal
           instead of the browser's native prompt. */}
       <UnsavedChangesGuard shouldBlock={shouldBlock} />
 
       {/* Title + Cancel/Save pinned while the form scrolls; mirrors the show view. */}
       <div className={`${PAGE_BAR.top} flex items-center justify-between gap-4`}>
-        <h1 className="text-2xl font-semibold">{title}</h1>
+        <h1 className="text-2xl font-semibold">{(isDetail && recordTitle(model, record)) || title}</h1>
         <div className="flex flex-wrap justify-end gap-2">
-          {/* Cancel: discards the in-progress edit and returns where we came from.
-              It navigates programmatically, so the unsaved-changes guard (which only
-              intercepts link clicks) lets it through. */}
-          <Button type="button" variant="outline" disabled={formLoading} onClick={() => back()}>
-            <X /> {t('action.cancel')}
-          </Button>
-          <Button type="submit" disabled={formLoading}>
+          {isDetail && !isDirty ? (
+            // Offered on an untouched form only: an action reads the record again, over the edits.
+            <>
+              <Button type="button" variant="outline" onClick={() => list(model.spec.name)}>
+                <ArrowLeft /> {t('action.back')}
+              </Button>
+              <DetailActions model={model} record={record} id={id} />
+            </>
+          ) : (
+            // Cancel: discards the in-progress edit and returns where we came from, or to the
+            // record as it was where there is no other screen of it. It navigates
+            // programmatically, so the unsaved-changes guard (which only intercepts link
+            // clicks) lets it through.
+            <Button type="button" variant="outline" disabled={formLoading} onClick={() => (isDetail ? reset() : back())}>
+              <X /> {t('action.cancel')}
+            </Button>
+          )}
+          <Button type="submit" form={formId} disabled={formLoading}>
             <Save /> {formLoading ? '…' : t('action.save')}
           </Button>
         </div>
       </div>
 
-      {serverError && (
-        <div
-          role="alert"
-          className="flex items-start gap-2 rounded-md border border-destructive/50 bg-destructive/10 px-4 py-3 text-sm text-destructive"
-        >
-          <AlertCircle className="mt-0.5 size-4 shrink-0" />
-          <span>{serverError}</span>
-        </div>
-      )}
+      {/* The actions above stay out of the form: the forms of their dialogs would submit this one. */}
+      {isDetail && record && <RecordMeta record={record} />}
 
-      {sections.map((section) => {
-        const cols = detailColumns(section.columns ?? model.formColumns)
-        return (
-        <Card key={section.group}>
-          {section.group !== 'default' && (
-            <CardHeader>
-              <CardTitle className="text-base">{t(section.label ?? `group.${section.group}`)}</CardTitle>
-            </CardHeader>
-          )}
-          <CardContent className={`${sectionGridClass(cols)} pt-6`}>
-            {section.fields.map((field) => (
-              <div key={field.name} className={fieldSpanClass(field, cols)}>
-                <Label id={`${formId}${field.name}-label`} htmlFor={`${formId}${field.name}`} className="mb-1.5 block">
-                  {t(field.label ?? `field.${model.spec.name}.${field.name}`)}
-                  {!field.readOnly && (field.required || field.validation?.required) && (
-                    <span className="ml-0.5 text-destructive">*</span>
-                  )}
-                </Label>
-                <FieldInput id={`${formId}${field.name}`} field={field} control={control} t={t} />
-              </div>
-            ))}
-          </CardContent>
-        </Card>
-        )
-      })}
-    </form>
+      <form id={formId} onSubmit={submit} className="space-y-6">
+        {serverError && (
+          <div
+            role="alert"
+            className="flex items-start gap-2 rounded-md border border-destructive/50 bg-destructive/10 px-4 py-3 text-sm text-destructive"
+          >
+            <AlertCircle className="mt-0.5 size-4 shrink-0" />
+            <span>{serverError}</span>
+          </div>
+        )}
+
+        {sections.map((section) => {
+          const cols = detailColumns(section.columns ?? model.formColumns)
+          return (
+          <Card key={section.group}>
+            {section.group !== 'default' && (
+              <CardHeader>
+                <CardTitle className="text-base">{t(section.label ?? `group.${section.group}`)}</CardTitle>
+              </CardHeader>
+            )}
+            <CardContent className={`${sectionGridClass(cols)} pt-6`}>
+              {section.fields.map((field) => (
+                <div key={field.name} className={fieldSpanClass(field, cols)}>
+                  <Label id={`${formId}${field.name}-label`} htmlFor={`${formId}${field.name}`} className="mb-1.5 block">
+                    {t(field.label ?? `field.${model.spec.name}.${field.name}`)}
+                    {!field.readOnly && (field.required || field.validation?.required) && (
+                      <span className="ml-0.5 text-destructive">*</span>
+                    )}
+                  </Label>
+                  <FieldInput id={`${formId}${field.name}`} field={field} control={control} t={t} />
+                </div>
+              ))}
+            </CardContent>
+          </Card>
+          )
+        })}
+      </form>
+    </div>
   )
 }

@@ -23,6 +23,7 @@ export function ListTable({
   canDelete,
   canShow,
   onShow,
+  onOpen,
   onEdit,
   onDelete,
   selection,
@@ -97,8 +98,8 @@ export function ListTable({
             records.map((record: any) => (
               <TableRow
                 key={record.id}
-                className={canShow ? 'cursor-pointer' : undefined}
-                onClick={canShow ? () => onShow(record.id) : undefined}
+                className={onOpen ? 'cursor-pointer' : undefined}
+                onClick={onOpen ? () => onOpen(record.id) : undefined}
                 data-state={selection?.selected.has(String(record.id)) ? 'selected' : undefined}
               >
                 {selection && (

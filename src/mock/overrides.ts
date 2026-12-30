@@ -11,6 +11,7 @@ export const mockOverrides: ManifestOverrides = {
   cardDefaults: { cardMinWidth: 240, cardMaxWidth: 340 },
   resources: {
     brand: {
+      detail: 'edit',
       fields: {
         name: { sortable: true },
         createdAt: { sortable: true }

@@ -120,7 +120,8 @@ settable from `resources[name]`.
 | `softDelete` | `boolean` | Delete is a soft-delete on the BE. |
 | `defaultSort` | `{ field, order }[]` | Initial sort. |
 | `search` | `{ fields: string[], operator? }` | Presence enables the global search box (OR across `fields`, dot-notation allowed). |
-| `clonable` | `boolean` | Show a "Clone" button on the detail view (opens create pre-filled). Defaults **true** wherever the resource has `create`; set `false` to hide. |
+| `detail` | `'show'` \| `'edit'` | The screen a record opens in. Default `'show'`, the read-only page with its button to edit. With `'edit'` the form is the only detail screen: rows and cards open it, `show` does not exist, a save stays on the record, and the header of the form carries what the read-only page would (system fields, custom row actions, clone, delete), as long as nothing is being edited. Whoever has no `update` capability keeps `show`. Ignored on a singleton. |
+| `clonable` | `boolean` | Show a "Clone" button on the detail screen (opens create pre-filled). Defaults **true** wherever the resource has `create`; set `false` to hide. |
 | `cloneReset` | `Record<string, unknown>` | Field values **forced** on a cloned record over the copied ones (e.g. `{ status: 'draft' }`). Keys are form field names — the *foreign key* for relations. |
 | `views` | `{ list?, create?, edit?, show? }` | Each is `'auto'` or a **componentId** registered via `overrides.view` / a plugin. Replaces the default generator for that screen. A resource has a detail page only with a `read` capability or a `show` componentId: without one, its list rows open nothing and offer no detail button, and a save that would land on the detail goes back to the list. |
 
