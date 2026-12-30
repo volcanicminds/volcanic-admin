@@ -10,7 +10,7 @@
  *   - pass `dataProvider`/`authClient` to override (e.g. a mock), otherwise the
  *     real Volcanic providers are built from `apiUrl` + `authMode`.
  */
-import { useMemo, useState, type ComponentType, type ReactNode } from 'react'
+import { useMemo, useState, type ComponentProps, type ComponentType, type ReactNode } from 'react'
 import { Refine, Authenticated, usePermissions } from '@refinedev/core'
 import type { AuthProvider, DataProvider } from '@refinedev/core'
 import routerProvider, {
@@ -34,6 +34,8 @@ import {
   captureReturn,
   AuthClientProvider,
   createApiRequest,
+  UNREACHABLE,
+  useRefineI18n,
   createStepUpBroker,
   primeTenantStore,
   MANIFEST_PATH,
@@ -314,7 +316,8 @@ function AdminRuntime({ model, props }: { model: AdminModel; props: VolcanicAdmi
             fetchTenants={props.fetchTenants}
           >
             <AdminConfigProvider navExtras={navExtras} branding={props.branding} plane={plane}>
-              <Refine
+              <ConsoleRefine
+                model={model}
                 dataProvider={dataProvider}
                 authProvider={authProvider}
                 accessControlProvider={accessControlProvider}
@@ -373,7 +376,7 @@ function AdminRuntime({ model, props }: { model: AdminModel; props: VolcanicAdmi
                 <UnsavedChangesNotifier />
                 <VolcanicDocumentTitle />
                 <Toaster richColors closeButton position={props.toastPosition ?? 'bottom-right'} />
-              </Refine>
+              </ConsoleRefine>
             </AdminConfigProvider>
           </TenantProvider>
         </AuthClientProvider>
@@ -628,6 +631,13 @@ export function VolcanicAdmin(props: VolcanicAdminProps) {
     [plane, props.manifestOverrides]
   )
 
+  const bootI18n = {
+    dictionaries: effective.dictionaries ?? {},
+    defaultLocale: effective.defaultLocale ?? bootLocale(effective.dictionaries),
+    locales: effective.locales ?? Object.keys(effective.dictionaries ?? { [BOOT_LOCALE]: {} })
+  }
+  const boot = (page: ReactNode) => <I18nProvider {...bootI18n}>{page}</I18nProvider>
+
   return (
     <BrowserRouter basename={props.basename}>
       <ThemeProvider>
@@ -636,7 +646,7 @@ export function VolcanicAdmin(props: VolcanicAdminProps) {
           manifest={props.manifest}
           load={load}
           overrides={manifestOverrides}
-          fallback={props.loading}
+          fallback={props.loading ?? boot(<ManifestLoading />)}
           renderError={(error, retry) =>
             needsLogin(error) ? (
               <BootstrapLogin
@@ -644,25 +654,25 @@ export function VolcanicAdmin(props: VolcanicAdminProps) {
                 authMode={bootAuthMode}
                 plane={plane}
                 branding={effective.branding}
-                dictionaries={effective.dictionaries ?? {}}
-                defaultLocale={effective.defaultLocale ?? bootLocale(effective.dictionaries)}
-                locales={effective.locales ?? Object.keys(effective.dictionaries ?? { [BOOT_LOCALE]: {} })}
+                {...bootI18n}
                 tenancy={bootTenancy(plane, error, props.tenantHeader)}
                 fixedTenant={plane === 'tenant' ? props.tenant : undefined}
                 onAuthenticated={retry}
                 onModeDetected={setDetectedAuthMode}
               />
             ) : (
-              <ManifestFailure message={error.message} />
+              boot(<ManifestFailure error={error} />)
             )
           }
         >
           {(model) =>
             model.manifest.auth?.plane && model.manifest.auth.plane !== plane ? (
               // A pinned manifest of the other plane would draw screens whose every call is refused.
-              <ManifestFailure
-                message={`This console works on the ${plane} plane and the manifest describes the ${model.manifest.auth.plane} plane: set \`plane\` to match, or load the other manifest.`}
-              />
+              boot(
+                <ManifestFailure
+                  error={new Error(`This console works on the ${plane} plane and the manifest describes the ${model.manifest.auth.plane} plane: set \`plane\` to match, or load the other manifest.`)}
+                />
+              )
             ) : (
               <AdminRuntime model={model} props={effective} />
             )
@@ -731,10 +741,35 @@ function bootLocale(dictionaries: Dictionaries | undefined): string {
   return browser && dictionaries?.[browser] ? browser : BOOT_LOCALE
 }
 
-function ManifestFailure({ message }: { message: string }) {
+/** Refine, speaking the language of the console: inside the i18n provider, whose words it takes. */
+function ConsoleRefine({ model, ...props }: ComponentProps<typeof Refine> & { model?: AdminModel }) {
+  const i18nProvider = useRefineI18n(model)
+  return <Refine i18nProvider={i18nProvider} {...props} />
+}
+
+function ManifestLoading() {
+  const t = useT()
   return (
-    <div style={{ padding: 24, fontFamily: 'system-ui', color: '#b91c1c' }}>
-      <strong>Manifest error:</strong> {message}
+    <p role="status" className="p-6 text-sm text-muted-foreground">
+      {t('console.loading')}
+    </p>
+  )
+}
+
+/** The console has no screens to draw. The detail is for whoever runs it, and stays as it came. */
+function ManifestFailure({ error }: { error: LoadFailure }) {
+  const t = useT()
+  const silent = error.code === UNREACHABLE
+  const away = silent || [502, 503, 504].includes(error.status ?? 0)
+  return (
+    <div role="alert" className="space-y-1 p-6 text-sm">
+      <p className="font-medium text-destructive">{t('console.failed')}</p>
+      {away && <p>{t('error.unavailable')}</p>}
+      {!silent && (
+        <p className="text-muted-foreground">
+          <code>{error.message}</code>
+        </p>
+      )}
     </div>
   )
 }
@@ -800,7 +835,7 @@ function BootstrapLogin({
       <AuthClientProvider client={client}>
         <TenantProvider tenancy={tenancy} fixedTenant={fixedTenant}>
           <AdminConfigProvider branding={branding} plane={plane}>
-            <Refine
+            <ConsoleRefine
               authProvider={authProvider}
               routerProvider={routerProvider}
               notificationProvider={notificationProvider}
@@ -812,7 +847,7 @@ function BootstrapLogin({
                 <Route path="*" element={<LoginView />} />
               </Routes>
               <Toaster richColors closeButton position="bottom-right" />
-            </Refine>
+            </ConsoleRefine>
           </AdminConfigProvider>
         </TenantProvider>
       </AuthClientProvider>

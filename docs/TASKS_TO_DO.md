@@ -1,6 +1,6 @@
 # volcanic-admin, operational plan
 
-Last updated: 30 December 2026, 2.1, 2.2, 2.3, 2.4, 3.1, 3.2 and 3.3 closed, 1.1 done but for TypeScript 7; 28 December 2026, phase 3 from the code review; 2 December 2026, plan created.
+Last updated: 30 December 2026, 2.1, 2.2, 2.3, 2.4, 2.5, 3.1, 3.2 and 3.3 closed, 1.1 done but for TypeScript 7; 28 December 2026, phase 3 from the code review; 2 December 2026, plan created.
 
 ## Context
 
@@ -59,10 +59,15 @@ that project, not here.
     it opens with the pointer (and stays while the pointer is on the text), with Tab and with a tap
     (touch events sent by script), closes with Escape and with a tap elsewhere; the icon is 24 px
     and named after its field. Not checked: a screen reader, a real touch screen.
-- [ ] **2.5 Translated screens.** The account, forgot-password and reset-password views, the
+- [x] **2.5 Translated screens.** The account, forgot-password and reset-password views, the
   fallback toasts of a failed action, the message of a field with no widget and Refine's own
   notifications (no `i18nProvider` is passed to Refine) are English literals. Verification: with
   the Italian dictionary, none of them shows English in the browser.
+  - 30 December 2026: the views and the toasts of a failed action already read the dictionaries;
+    Refine now does too (`useRefineI18n`), and so do a request that finds no backend and the page of
+    a console that cannot start, which keeps the technical detail under the words. In Chrome, in
+    Italian: save and delete toasts, account, forgot and reset password, and the page without a
+    backend show no English besides that detail. 432 tests.
 - [ ] **2.6 Saveable column filters.** Column filters with named presets in `localStorage`.
   Verification: a saved preset survives a reload and applies in one click.
 - [ ] **2.7 Dashboard widgets.** Chart and stat widgets that compose a landing dashboard from the

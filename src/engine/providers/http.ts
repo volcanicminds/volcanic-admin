@@ -7,7 +7,12 @@
  * manifest loader share it, so the two cannot disagree on how a request authenticates: before
  * this, the manifest fetch sent cookies only and never passed in bearer mode.
  */
+import { translate } from '../i18n.js'
+
 export type AuthMode = 'bearer' | 'cookie'
+
+/** The code of a request that got no answer. */
+export const UNREACHABLE = 'BACKEND_UNREACHABLE'
 
 export interface ApiRequestOptions {
   authMode?: AuthMode
@@ -40,6 +45,16 @@ export async function stepUpRequired(res: Response): Promise<{ maxAge?: number }
   return { maxAge: typeof body.maxAge === 'number' ? body.maxAge : undefined }
 }
 
+/** `fetch`, whose failure to reach the backend the browser words in English ("Failed to fetch"). */
+export async function reach(input: string, init?: RequestInit): Promise<Response> {
+  try {
+    return await fetch(input, init)
+  } catch (cause) {
+    if (!(cause instanceof TypeError)) throw cause
+    throw Object.assign(new Error(translate('error.unavailable'), { cause }), { code: UNREACHABLE })
+  }
+}
+
 /** Sends a request and returns the response as it came, errors included: the caller decides. */
 export type ApiRequest = (input: string, init?: RequestInit) => Promise<Response>
 
@@ -66,7 +81,7 @@ export function createApiRequest(opts: ApiRequestOptions): ApiRequest {
       const token = getToken?.()
       if (token) headers.Authorization = `Bearer ${token}`
     }
-    const res = await fetch(input, {
+    const res = await reach(input, {
       ...init,
       headers,
       credentials: authMode === 'cookie' ? 'include' : 'same-origin'

@@ -102,5 +102,7 @@ export function classifyBackendError(status: number, body: unknown, has: (key: s
   // A clean validation/business message from the backend is fine to surface as-is;
   // raw DB noise is not — fall back to a generic message in that case.
   if (text && !DB_NOISE.test(text)) return { message: text }
+  // A proxy that found nobody behind it says nothing the console can read.
+  if (!text && (status === 502 || status === 504)) return { code: 'unavailable', messageKey: 'error.unavailable' }
   return { code: 'server_error', messageKey: 'error.generic' }
 }

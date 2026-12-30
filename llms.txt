@@ -242,7 +242,8 @@ export const themePlugin = defineAdminPlugin({
    `SUBJECT_NOT_FOUND` (a session whose user no longer exists; the backend clears its cookies with
    that answer), a bootstrap login is drawn instead of an error (with the forgot and reset password screens on
    the tenant plane). A completed login loads the manifest again. Any other failure shows
-   "Manifest error" with the status and backend `code`.
+   "The console could not start" (`console.failed`) with the status and backend `code`, in the
+   language of the browser when the dictionaries have it.
 4. Before a manifest, the mode is a guess. If the login answers with a token while the console
    assumed cookie, the console switches to bearer for the requests that follow. A token found in
    the store at boot is also read as evidence of a bearer deployment, so a reload keeps the session.
@@ -987,7 +988,11 @@ selected, selectAll, selectRow, clearSelection), `state.*` (loading, empty), `fi
 dialog.title, dialog.all, dialog.close, markAll, new, empty, failed, fallback, level.info,
 level.warning, error.seen), `unsaved.*`, `badge.featured`,
 `upload.*`, `tags.*`, `sort.*`, `filter.*`, `stepUp.*`, `login.*` (screens, stages, methods and
-`login.error.*`, including `login.error.remaining`), `destroy.*`.
+`login.error.*`, including `login.error.remaining`), `destroy.*`, `console.*` (loading, failed),
+`notifications.*` (Refine's own keys: success, createSuccess, editSuccess, deleteSuccess,
+createError, editError, deleteError, error; `{resource}` is the singular label of the resource,
+absent in deleteError). Refine gets its `i18nProvider` from these dictionaries, so its
+`useTranslate` in a custom view reads them too.
 
 ---
 

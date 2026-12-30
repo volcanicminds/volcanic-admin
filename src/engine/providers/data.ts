@@ -70,7 +70,7 @@ export function createVolcanicDataProvider(opts: VolcanicDataProviderOptions): D
         /* non-json error */
       }
       // Humanize: never leak raw driver/SQL text into the UI (see errors.ts).
-      const classified = classifyBackendError(res.status, body ?? res.statusText)
+      const classified = classifyBackendError(res.status, body)
       const error: HttpError & { code?: string; serverCode?: string; remaining?: number } = {
         message: classified.message ?? translate(classified.messageKey),
         code: classified.code,

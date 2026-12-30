@@ -33,6 +33,12 @@ export interface VolcanicAuthOptions {
 function passwordRefusal(e: any): string {
   const status = e?.statusCode ?? e?.status
   if (status === 403 && !e?.code) return translate('account.password.error.current')
+  return backendRefusal(e)
+}
+
+/** Why the backend refused, in words. */
+function backendRefusal(e: any): string {
+  const status = e?.statusCode ?? e?.status
   const known = classifyBackendError(status ?? 0, { code: e?.code, message: e?.message })
   return refusalText(translate, { code: e?.code, retryAt: e?.retryAt }, known.message ?? translate(known.messageKey))
 }
@@ -105,7 +111,7 @@ export function createVolcanicAuthProvider({
           success: false,
           error: {
             name: 'LoginError',
-            message: e?.message ?? 'Login failed',
+            message: e?.message ?? translate('error.generic'),
             statusCode: e?.statusCode ?? e?.status,
             code: e?.code,
             remaining: e?.remaining,
@@ -191,7 +197,7 @@ export function createVolcanicAuthProvider({
       } catch (e: any) {
         return {
           success: false,
-          error: { name: 'ForgotPasswordError', message: e?.message ?? 'Request failed' }
+          error: { name: translate('forgot.failed'), message: backendRefusal(e) }
         }
       }
     },

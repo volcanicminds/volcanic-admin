@@ -4,7 +4,8 @@
  * (docs/AUTH_FLOW_V5.md of the backend): `flowStart` runs an identifier, then `flowStep` answers
  * each stage, until one of them answers with the session.
  */
-import { stepUpRequired, type AuthMode } from '../providers/http.js'
+import { reach, stepUpRequired, type AuthMode } from '../providers/http.js'
+import { translate } from '../i18n.js'
 import { tokenStore } from './tokenStore.js'
 import { PLANE_ENDPOINTS, type Plane } from './endpoints.js'
 
@@ -207,7 +208,7 @@ export function createVolcanicAuthClient(opts: VolcanicAuthClientOptions): AuthC
     const token = anonymous || authMode !== 'bearer' ? undefined : tokenStore.get()
     if (token) headers.Authorization = `Bearer ${token}`
 
-    const res = await fetch(`${apiUrl}${path}`, {
+    const res = await reach(`${apiUrl}${path}`, {
       method,
       headers,
       credentials,
@@ -231,7 +232,7 @@ export function createVolcanicAuthClient(opts: VolcanicAuthClientOptions): AuthC
       // the prose is the part that can be missing — `HIDE_ERROR_DETAILS` defaults to on in
       // production — while the code is the contract: `PASSWORD_TO_BE_CHANGED` is what tells a
       // login screen to ask for a new password instead of repeating "wrong credentials".
-      const message = data?.message || res.statusText || 'Request failed'
+      const message = data?.message || translate('error.generic')
       throw Object.assign(new Error(message), {
         status: res.status,
         statusCode: res.status,

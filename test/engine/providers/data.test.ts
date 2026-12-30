@@ -165,7 +165,7 @@ describe('data provider: getList paged and errors', () => {
     await expect(getAll()).rejects.not.toHaveProperty('serverCode')
   })
 
-  it('passes the attempts left through and falls back to the status text on a non-JSON body', async () => {
+  it('passes the attempts left through and never shows the status text of a non-JSON body', async () => {
     vi.stubGlobal(
       'fetch',
       vi.fn(async () => new Response(JSON.stringify({ code: 'OTP_INVALID', message: 'Wrong code', remaining: 2 }), { status: 400 }))
@@ -173,7 +173,16 @@ describe('data provider: getList paged and errors', () => {
     await expect(getAll()).rejects.toMatchObject({ message: 'Wrong code', statusCode: 400, remaining: 2 })
 
     vi.stubGlobal('fetch', vi.fn(async () => new Response('<html>oops</html>', { status: 502, statusText: 'Bad Gateway' })))
-    await expect(getAll()).rejects.toMatchObject({ message: 'Bad Gateway', statusCode: 502 })
+    await expect(getAll()).rejects.toMatchObject({ message: translate('error.unavailable'), statusCode: 502 })
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('', { status: 500, statusText: 'Internal Server Error' })))
+    await expect(getAll()).rejects.toMatchObject({ message: translate('error.generic'), statusCode: 500 })
+  })
+
+  it('words the silence of the backend itself, and leaves any other failure alone', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => Promise.reject(new TypeError('Failed to fetch'))))
+    await expect(getAll()).rejects.toMatchObject({ message: translate('error.unavailable'), code: 'BACKEND_UNREACHABLE' })
+    vi.stubGlobal('fetch', vi.fn(async () => Promise.reject(new DOMException('aborted', 'AbortError'))))
+    await expect(getAll()).rejects.toMatchObject({ name: 'AbortError' })
   })
 })
 
