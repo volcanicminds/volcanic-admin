@@ -147,9 +147,10 @@ export const mockManifest: Manifest = {
         { name: 'create', kind: 'create', method: 'POST',   path: '/vehicles',     roles: ['admin'] },
         { name: 'update', kind: 'update', method: 'PUT',    path: '/vehicles/:id', roles: ['admin'] },
         { name: 'delete', kind: 'delete', method: 'DELETE', path: '/vehicles/:id', roles: ['admin'], target: ['row', 'bulk'] },
-        // The routes of the images, as the backend describes them: the gallery calls them.
+        // The routes of the files, as the backend describes them: the upload widgets call them.
         { name: 'images', kind: 'action', method: 'POST', path: '/vehicles/:id/images', roles: ['admin'], target: ['row'] },
         { name: 'reorder', kind: 'action', method: 'PUT', path: '/vehicles/:id/images/reorder', roles: ['admin'], target: ['row'] },
+        { name: 'documents', kind: 'action', method: 'POST', path: '/vehicles/:id/documents', roles: ['admin'], target: ['row'] },
         { name: 'status', kind: 'action', method: 'PATCH', path: '/vehicles/:id/status', roles: ['admin'], target: ['row'] }
       ],
       defaultSort: [{ field: 'importance', order: 'desc' }],
@@ -200,6 +201,19 @@ export const mockManifest: Manifest = {
               reorder: { method: 'PUT', path: '/vehicles/:id/images/reorder' },
               update: { method: 'PUT', path: '/vehicles/:id/images/:imageId' },
               remove: { method: 'DELETE', path: '/vehicles/:id/images/:imageId' }
+            }
+          }
+        },
+        {
+          name: 'documents',
+          type: 'file',
+          image: {
+            multiple: true,
+            maxSize: 10485760,
+            storage: 'folder',
+            endpoints: {
+              upload: { method: 'POST', path: '/vehicles/:id/documents' },
+              remove: { method: 'DELETE', path: '/vehicles/:id/documents/:fileId' }
             }
           }
         }

@@ -15,6 +15,7 @@ const it: Record<string, string> = {
   'group.services': 'Servizi inclusi',
   'group.contract': 'Contratto',
   'group.images': 'Immagini',
+  'group.documents': 'Documenti',
   'group.company': 'Dati aziendali',
   'group.site': 'Sede',
   'group.social': 'Social',
@@ -60,6 +61,7 @@ const it: Record<string, string> = {
   'field.vehicle.months': 'Mesi',
   'field.vehicle.km': 'Chilometri',
   'field.vehicle.readyDelivery': 'Pronta consegna',
+  'field.vehicle.documents': 'Documenti',
   'field.vehicle.images': 'Galleria',
   // brand fields
   'field.brand.name': 'Nome',

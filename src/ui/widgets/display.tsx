@@ -10,6 +10,7 @@ import { Badge } from '@/ui/components/ui/badge'
 import { absoluteUrl, cn } from '@/lib/utils'
 import { ImagePreviewDialog } from '@/ui/components/ImagePreviewDialog'
 import type { ResolvedField } from '@/engine'
+import { DownloadLink, FileIcon, FileList, fileItems, nameOf, Picture } from './files'
 import type { WidgetProps } from './types'
 
 function getValue(record: Record<string, any>, field: ResolvedField): any {
@@ -24,11 +25,12 @@ function getValue(record: Record<string, any>, field: ResolvedField): any {
 }
 
 /**
- * Whether a field has nothing to show: no value, an empty string, list or map, an image field
- * without images. A false boolean and a zero are values.
+ * Whether a field has nothing to show: no value, an empty string, list or map, an image
+ * or file field without any. A false boolean and a zero are values.
  */
 export function isEmptyValue(record: Record<string, any>, field: ResolvedField): boolean {
-  if (field.type === 'image' || field.type === 'file') return imageItems(record, field).length === 0
+  if (field.type === 'image') return imageItems(record, field).length === 0
+  if (field.type === 'file') return fileItems(record[field.name]).length === 0
   const v = getValue(record, field)
   if (v == null || v === '') return true
   if (Array.isArray(v)) return v.length === 0
@@ -138,12 +140,18 @@ export function FieldCell({ record, field, t }: CellProps) {
       return <>{new Date(value).toLocaleDateString()}</>
     case 'datetime':
       return <>{new Date(value).toLocaleString()}</>
+    case 'file': {
+      const files = fileItems(value)
+      if (files.length === 0) return <span className="text-muted-foreground">—</span>
+      return <span title={files.map((f) => f.name).join('\n')}>{files.length === 1 ? files[0].name : files.length}</span>
+    }
     case 'image': {
       const url = record.coverUrl ?? (Array.isArray(value) ? value[0]?.url : value)
       return url ? (
-        <img
+        <Picture
           src={absoluteUrl(apiUrl, url)}
           alt=""
+          fallback={<FileIcon className="h-8 w-12 rounded" />}
           className={cn(
             'h-8 w-12 rounded',
             field.image?.fit === 'contain' ? 'bg-white object-contain' : 'object-cover'
@@ -303,7 +311,11 @@ export function FieldValue({ record, field, t }: CellProps) {
   // Image/gallery fields render as a thumbnail grid (read-only mirror of the edit
   // widget): same order, same cover badge, plus the alt text as a caption — a
   // reader-visible value, not just an attribute nobody can check without devtools.
-  if (field.type === 'image' || field.type === 'file') {
+  if (field.type === 'file' && !isEmptyValue(record, field)) {
+    return <FileList items={fileItems(record[field.name])} t={t} />
+  }
+
+  if (field.type === 'image') {
     const items = imageItems(record, field)
     if (!items.length) return <span className="text-muted-foreground">—</span>
     // The first item is the cover only where ordering means that (`cover: 'first'`,
@@ -317,9 +329,15 @@ export function FieldValue({ record, field, t }: CellProps) {
             return (
               <figure key={i} className="w-40 space-y-1">
                 <div className="relative">
-                  <img
+                  <Picture
                     src={src}
                     alt={it.alt}
+                    fallback={
+                      <div className="flex h-28 w-40 flex-col items-center justify-center rounded-md border">
+                        <FileIcon className="size-10 rounded" />
+                        <DownloadLink item={{ name: nameOf(it.url) }} src={src} t={t} />
+                      </div>
+                    }
                     title={t('upload.preview')}
                     onClick={() => setPreview(it)}
                     className={cn(

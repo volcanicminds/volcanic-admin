@@ -7,10 +7,12 @@ import type { ComponentType } from 'react'
 import type { WidgetProps } from '../types'
 import { ImageSingle } from './ImageSingle'
 import { GalleryReorder } from './GalleryReorder'
+import { FileUpload } from './FileUpload'
 
-export { ImageSingle, GalleryReorder }
+export { ImageSingle, GalleryReorder, FileUpload }
 
 export const defaultWidgets: Record<string, ComponentType<WidgetProps>> = {
   'image-single': ImageSingle,
-  'gallery-reorder': GalleryReorder
+  'gallery-reorder': GalleryReorder,
+  'file-upload': FileUpload
 }

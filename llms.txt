@@ -555,6 +555,11 @@ infers only `string`, `integer`, `number`, `boolean`, `date`, `datetime`, `enum`
 `endpoints?: { upload?, reorder?, update?, remove? }`, each `{ method, path }`. An action capability
 on one of these routes is not offered as a button.
 
+A `file` value is an address or `{ id, url, name?, type?, size? }`, or a list of either with
+`multiple`. Its removal path uses `:fileId`, that of an image `:imageId`. The download link carries no
+token: a private file needs a signed address. An image the browser cannot draw (HEIC) becomes an icon,
+with the download link on the detail page.
+
 `ImageResizeSpec` (client-side downscale before upload, a convenience and not an enforcement):
 `enabled?`, `format?: 'webp' | 'jpg' | 'png'` (default webp), `width?`, `height?`, `quality?`
 (0 to 1, default 0.95), `reSample?` (0 to 4, default 2), `sharpen?`, `bgColor?`, `upscale?`
@@ -709,7 +714,7 @@ takes the focus, or `groupAria(aria)` on the wrapper of several controls.
 Selection order in `FieldInput`:
 1. A registered `widget` component whose id is `field.form.widget`.
 2. A built-in by name: `multiselect`, `combobox`, `tags`.
-3. For `richtext` with no explicit widget, the registered `rich-text` editor.
+3. With no explicit widget, the registered `rich-text` for `richtext` and `file-upload` for `file`.
 4. The type default (a multiple `enum`: `multiselect` with options, `tags` without).
 
 Registered by default (`defaultWidgets`, replaceable by registering the same id):
@@ -718,6 +723,7 @@ Registered by default (`defaultWidgets`, replaceable by registering the same id)
 |---|---|
 | `image-single` | Single image upload, with alt text and preview (`ImageSingle`). |
 | `gallery-reorder` | Multi-image gallery with drag reorder and cover (`GalleryReorder`). |
+| `file-upload` | Upload and list of files with name, type, weight and download (`FileUpload`), the default of `file`. Read-only without `endpoints.upload`. |
 | `rich-text` | TipTap editor, lazy-loaded; stores HTML. |
 
 Built-in by name:
@@ -740,7 +746,8 @@ Type defaults:
 | `enum` | Select |
 | `date`, `datetime` | Native `date` or `datetime-local` input |
 | `json` | Monospace textarea (parses JSON, else keeps the string) |
-| `image`, `file` | Placeholder asking for an upload widget |
+| `file` | `file-upload` |
+| `image` | Placeholder asking for an upload widget |
 | `email`, `url`, `string`, `uuid` | Input |
 
 Validation rules come from `required` and `validation` (required, min, max, minLength, maxLength,

@@ -239,6 +239,34 @@ export const mockDataProvider: DataProvider = {
       if (last === 'exports') return { data: { id: tenant.id, exportedAt: stamp() } as any }
     }
 
+    // The files of a vehicle: /vehicles/:id/<images|documents>, then `reorder` or the id of one.
+    if (segs[0] === 'vehicles' && ['images', 'documents'].includes(segs[2])) {
+      const row = (store.vehicle ?? []).find((r) => String(r.id) === segs[1])
+      if (!row) throw new Error('Not found')
+      const list = (row[segs[2]] ?? []) as Row[]
+      const verb = String(method).toLowerCase()
+      if (payload instanceof FormData) {
+        const sent = (payload.getAll('files') as File[]).map((file, i) => ({
+          id: crypto.randomUUID(),
+          url: URL.createObjectURL(file),
+          name: file.name,
+          type: file.type,
+          size: file.size,
+          position: list.length + i
+        }))
+        row[segs[2]] = [...list, ...sent]
+      } else if (last === 'reorder') {
+        const order = (body.order as string[]).map((one) => list.find((it) => String(it.id) === one))
+        row[segs[2]] = order.flatMap((it, position) => (it ? [{ ...it, position }] : []))
+      } else if (verb === 'delete') {
+        row[segs[2]] = list.filter((it) => String(it.id) !== last)
+      } else {
+        row[segs[2]] = list.map((it) => (String(it.id) === last ? { ...it, ...body } : it))
+      }
+      row.updatedAt = stamp()
+      return { data: row[segs[2]] as any }
+    }
+
     // status workflow: /<plural>/:id/status
     if (last === 'status' && segs.length >= 3) {
       const id = segs[segs.length - 2]

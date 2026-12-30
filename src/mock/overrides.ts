@@ -133,6 +133,10 @@ export const mockOverrides: ManifestOverrides = {
           {
             name: 'images',
             fields: [{ field: 'images', widget: 'gallery-reorder', colSpan: 2 }]
+          },
+          {
+            name: 'documents',
+            fields: [{ field: 'documents', colSpan: 2 }]
           }
         ]
       }

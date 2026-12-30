@@ -1,6 +1,6 @@
 # volcanic-admin, operational plan
 
-Last updated: 30 December 2026, 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 2.8, 2.9, 2.10, 3.1, 3.2 and 3.3 closed, 1.1 done but for TypeScript 7; 28 December 2026, phase 3 from the code review; 2 December 2026, plan created.
+Last updated: 30 December 2026, 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 2.8, 2.9, 2.10, 2.11, 3.1, 3.2 and 3.3 closed, 1.1 done but for TypeScript 7; 28 December 2026, phase 3 from the code review; 2 December 2026, plan created.
 
 ## Context
 
@@ -108,9 +108,18 @@ that project, not here.
     demo, declared by the block alone: Archive then Publish on a row, each button only where the
     transition applies, then Archive on five selected rows, run on the four that were not archived.
     `docs/ARCHITECTURE.md` no longer names `status-workflow`.
-- [ ] **2.11 File widget.** The `file` type falls to a placeholder (`src/ui/widgets/inputs.tsx`):
+- [x] **2.11 File widget.** The `file` type falls to a placeholder (`src/ui/widgets/inputs.tsx`):
   upload, a list with name, type and download link, a read-only fallback for media the browser
   cannot preview (HEIC). Verification: upload, list and download observed in the browser.
+  - 30 December 2026: the `file` type has its own widget, `file-upload`
+    (`src/ui/widgets/upload/FileUpload.tsx`), and lists its files with name, type, weight and
+    download link in the form and on the detail page (`src/ui/widgets/files.tsx`); without an upload
+    route it is a read-only list. An image the browser refuses to draw becomes an icon, in galleries
+    and cards too. Observed in Chrome on the vehicles of the demo: a PDF, a PNG and a file named
+    HEIC uploaded, listed and one removed, files staged on create and uploaded after the save, no
+    sideways scroll at 375 px. The address behind the download link gave back the bytes uploaded;
+    the click that saves the file to disk was not made. The HEIC was a placeholder, not a real
+    photo. On create, an image removed from the gallery is no longer uploaded with the others.
 
 ## Phase 3, code review
 

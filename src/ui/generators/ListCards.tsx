@@ -12,6 +12,7 @@ import { Button } from '@/ui/components/ui/button'
 import { Card } from '@/ui/components/ui/card'
 import { Checkbox } from '@/ui/components/ui/checkbox'
 import { FieldCell } from '@/ui/widgets/display'
+import { Picture } from '@/ui/widgets/files'
 import { useT } from '@/engine'
 import type { ResourceModel } from '@/engine'
 import type { ListPresentationProps } from './listShared'
@@ -70,9 +71,10 @@ function CardCarousel({ urls, fit = 'cover' }: { urls: string[]; fit?: 'cover' |
   return (
     <div className={cn('relative flex aspect-video items-center justify-center overflow-hidden', fit === 'contain' ? 'bg-white' : 'bg-muted/40')}>
       {urls.length ? (
-        <img
+        <Picture
           src={urls[index]}
           alt=""
+          fallback={<ImageOff className="h-8 w-8 text-muted-foreground/50" />}
           className={cn('h-full w-full', fit === 'contain' ? 'object-contain p-4' : 'object-cover')}
         />
       ) : (

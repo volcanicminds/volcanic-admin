@@ -22,6 +22,7 @@ import { cn } from '@/lib/utils'
 import { interpolatePath } from '@/engine'
 import { ImagePreviewDialog } from '@/ui/components/ImagePreviewDialog'
 import { groupAria } from '../aria'
+import { FileIcon, Picture } from '../files'
 import type { WidgetProps } from '../types'
 import { uploadFiles, sendJson, absoluteUrl, imagesFromClipboard } from './rest'
 import { prepareUploads } from './resize'
@@ -154,7 +155,10 @@ export function GalleryReorder({ field, value, onChange, disabled, aria, t }: Wi
       }
       setBusy(false)
     }
-    setItems(items.filter((_, idx) => idx !== i).map((it, idx) => ({ ...it, position: idx })))
+    const next = items.filter((_, idx) => idx !== i).map((it, idx) => ({ ...it, position: idx }))
+    setItems(next)
+    // A staged image has to leave the value too, or it is uploaded with the others on save.
+    if (!realMode) onChange(next)
   }
 
   const commitOrder = async (next: GalleryItem[]) => {
@@ -268,9 +272,10 @@ export function GalleryReorder({ field, value, onChange, disabled, aria, t }: Wi
               className="space-y-2 rounded-md border p-2"
             >
               <div className="relative aspect-video overflow-hidden rounded bg-muted/30">
-                <img
+                <Picture
                   src={absoluteUrl(apiUrl, it.url)}
                   alt={it.altView ?? ''}
+                  fallback={<FileIcon className="h-full w-full" />}
                   className="h-full w-full cursor-zoom-in object-cover"
                   title={t('upload.preview')}
                   onClick={() => setPreview({ src: absoluteUrl(apiUrl, it.url), alt: it.altView ?? '' })}

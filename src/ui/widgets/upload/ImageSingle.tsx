@@ -21,6 +21,7 @@ import { cn } from '@/lib/utils'
 import { interpolatePath } from '@/engine'
 import { ImagePreviewDialog } from '@/ui/components/ImagePreviewDialog'
 import { groupAria } from '../aria'
+import { FileIcon, Picture } from '../files'
 import type { WidgetProps } from '../types'
 import { uploadFiles, sendJson, absoluteUrl, imagesFromClipboard } from './rest'
 import { prepareUploads } from './resize'
@@ -140,9 +141,10 @@ export function ImageSingle({ field, value, onChange, disabled, aria, t, control
         {busy ? (
           <span className="text-xs text-muted-foreground">…</span>
         ) : src ? (
-          <img
+          <Picture
             src={src}
             alt=""
+            fallback={<FileIcon className="h-full w-full" />}
             className="h-full w-full cursor-zoom-in object-contain"
             title={t('upload.preview')}
             onClick={() => setPreviewOpen(true)}

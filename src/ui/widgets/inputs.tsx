@@ -318,13 +318,16 @@ const BUILTIN_WIDGETS: Record<string, (props: WidgetProps) => JSX.Element> = {
   tags: TagsWidget
 }
 
+/** Registered ids that a type without a `form.widget` resolves to. */
+const TYPE_WIDGETS: Partial<Record<ResolvedField['type'], string>> = { richtext: 'rich-text', file: 'file-upload' }
+
 function pickWidget(field: ResolvedField): (props: WidgetProps) => JSX.Element {
   if (field.type === 'relation') return ReferenceSelect
   switch (field.type) {
     case 'text':
     case 'textarea':
       return TextareaWidget
-    // richtext defaults to the registered rich-text editor (resolved in FieldInput);
+    // richtext and file default to a registered widget (TYPE_WIDGETS, resolved in FieldInput);
     // this is the fallback if that widget isn't registered.
     case 'richtext':
       return TextareaWidget
@@ -424,12 +427,9 @@ export function FieldInput({ id, field, control, t }: FieldInputProps) {
       render={({ field: rhf, fieldState }) => {
         const custom = registry.resolve('widget', field.form?.widget)
         const builtin = field.form?.widget ? BUILTIN_WIDGETS[field.form.widget] : undefined
-        // A richtext field with no explicit widget defaults to the registered
-        // rich-text editor (shipped lazily by the engine); falls back to textarea.
-        const typeDefault =
-          !field.form?.widget && field.type === 'richtext'
-            ? registry.resolve('widget', 'rich-text')
-            : undefined
+        // A richtext or a file field with no explicit widget defaults to the registered one
+        // (shipped by the engine); richtext falls back to a textarea.
+        const typeDefault = field.form?.widget ? undefined : registry.resolve('widget', TYPE_WIDGETS[field.type])
         const Widget = custom ?? builtin ?? typeDefault ?? pickWidget(field)
         const aria = id
           ? fieldAria(id, { help: Boolean(field.help), error: Boolean(fieldState.error) })

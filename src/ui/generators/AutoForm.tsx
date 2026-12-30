@@ -183,13 +183,13 @@ export function AutoForm({ model, action, id, redirect = 'list', title }: AutoFo
               await uploadFiles(dataProvider(), interpolatePath(u.f.image!.endpoints!.upload!.path, { id: savedId }), u.files)
             }
           } catch {
-            // Record created but some images failed: go to its edit view so the user
+            // Record created but some files failed: go to its edit view so the user
             // can retry the upload instead of re-submitting create (which duplicates).
             toast.error(t('upload.partialFail'))
             edit(model.spec.name, String(savedId))
             return
           }
-          // Everything saved: open the record (its images are visible there).
+          // Everything saved: open the record (its files are visible there).
           if (model.detail === 'edit') edit(model.spec.name, String(savedId))
           else if (model.hasShow) show(model.spec.name, String(savedId))
           else list(model.spec.name)

@@ -359,6 +359,19 @@ shared by every view. Presentation and ordering are NOT here; they live in the
 | `endpoints` | `{ upload?, reorder?, update?, remove? }` | Each `{ method, path }`. **Presence of `upload` enables real REST multipart upload + DnD**, and the field is managed out-of-band → **excluded from the form body**. The capabilities of the same routes are not offered as actions, with no exclusion to write. |
 | `storage` | `'folder' \| 's3' \| string` | Storage backend hint. |
 
+**The value of a `file` field** is an address or `{ id, url, name?, type?, size? }`, or a list of
+either with `multiple`. Without a `name` the last segment of the address is shown; `filename`,
+`mimeType` and `mimetype` are read too. Lists, detail pages and the form show each file with its
+name, type, weight and a download link; the form adds upload and removal when `endpoints.upload` and
+`endpoints.remove` exist, and stays a read-only list without them. The upload answers with the whole
+list, the record that holds it, or the file just written; the removal path names the file `:fileId`
+(`/vehicles/:id/documents/:fileId`). The link opens the address as it is, with no token: a private
+file needs a signed address. A file on another origin opens in a tab instead of being saved, unless
+the server sends `Content-Disposition: attachment`.
+
+An image the browser cannot draw (HEIC outside Safari) becomes an icon, in `image` and in `file`
+fields alike, with the download link on the detail page.
+
 ### 4.3 `ValidationSpec`
 
 `required`, `min`, `max`, `minLength`, `maxLength`, `pattern`, `step`. Turned into
@@ -492,6 +505,7 @@ An unknown `widget` id silently falls back to the type default.
 | `tags` | TagsWidget — grouped two-level menu + "contains" typeahead + removable chips, for a multi-valued enum. See §7.1. | `widgets/tags` |
 | `image-single` | ImageSingle (upload) | `widgets/upload` (`defaultWidgets`) |
 | `gallery-reorder` | GalleryReorder (upload + DnD) | `widgets/upload` |
+| `file-upload` | FileUpload, the default of `file`: see §4.2 | `widgets/upload` |
 | `rich-text` | RichTextWidget (TipTap editor, HTML output, **lazy-loaded**) | `widgets/richtext` |
 
 **Type → default widget** (when no `widget` id resolves):
@@ -506,7 +520,8 @@ An unknown `widget` id silently falls back to the type default.
 | `enum` | Select |
 | `date`, `datetime` | Date |
 | `json` | JSON editor |
-| `image`, `file` | Image/upload |
+| `file` | FileUpload (upload, list with name, type and download) |
+| `image` | Placeholder: name `image-single` or `gallery-reorder` in the form entry |
 | everything else | Text input |
 
 > Register your own widgets via `overrides.widget` or a plugin (CONSUMING.md §3.1),

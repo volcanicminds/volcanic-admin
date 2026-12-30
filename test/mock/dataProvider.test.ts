@@ -1,6 +1,7 @@
 import type { CrudFilters } from '@refinedev/core'
 import { describe, expect, it } from 'vitest'
 import { mockDataProvider } from '@/mock/mockDataProvider'
+import { sendJson, uploadFiles } from '@/ui/widgets/upload/rest'
 
 const total = async (resource: string, filters: CrudFilters) => (await mockDataProvider.getList({ resource, filters })).total
 
@@ -16,6 +17,24 @@ describe('the filters of the demo', () => {
     const upTo = (value: number) => total('vehicle', [{ field: 'monthlyVatExcl', operator: 'lte', value }])
     expect(await upTo(1)).toBe(0)
     expect(await upTo(1000)).toBeGreaterThan(0)
+  })
+})
+
+describe('the files of a vehicle of the demo', () => {
+  it('are added, reordered and removed on their own routes', async () => {
+    const provider = mockDataProvider
+    const { id } = (await provider.getList({ resource: 'vehicle' })).data[0] as any
+    const documents = async () => ((await provider.getOne({ resource: 'vehicle', id })).data as any).documents ?? []
+    const before = (await documents()).length
+    const files = [new File(['a'], 'a.pdf', { type: 'application/pdf' }), new File(['bc'], 'b.heic')]
+    await uploadFiles(provider, `/vehicles/${id}/documents`, files)
+    const [a, b] = (await documents()).slice(before)
+    expect([a.name, a.type, a.size, b.name, b.size]).toEqual(['a.pdf', 'application/pdf', 1, 'b.heic', 2])
+    await sendJson(provider, 'PUT', `/vehicles/${id}/documents/reorder`, { order: [b.id, a.id] })
+    expect((await documents()).map((it: any) => it.name)).toEqual(['b.heic', 'a.pdf'])
+    await sendJson(provider, 'DELETE', `/vehicles/${id}/documents/${a.id}`)
+    await sendJson(provider, 'DELETE', `/vehicles/${id}/documents/${b.id}`)
+    expect(await documents()).toEqual([])
   })
 })
 
