@@ -43,7 +43,7 @@ export function ResetPasswordView() {
     <div className="flex min-h-screen items-center justify-center bg-muted/30 p-4">
       <Card className="w-full max-w-sm">
         <CardHeader className="space-y-1">
-          <CardTitle className="text-xl">{t('reset.title')}</CardTitle>
+          <CardTitle as="h1" className="text-xl">{t('reset.title')}</CardTitle>
           <CardDescription>
             {token ? t('reset.choose') : t('reset.tokenInvalid')}
           </CardDescription>

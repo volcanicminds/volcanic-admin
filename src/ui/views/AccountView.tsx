@@ -121,8 +121,9 @@ export function AccountView() {
     }
   }
 
-  const confirmEnable = async () => {
-    if (!setup) return
+  const confirmEnable = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!setup || mfaBusy || code.length < 6) return
     setMfaBusy(true)
     try {
       await client.enableMfa(code)
@@ -335,32 +336,35 @@ export function AccountView() {
                   {setup.secret}
                 </code>
               </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="enable-code">{t('account.mfa.code')}</Label>
-                <Input
-                  id="enable-code"
-                  inputMode="numeric"
-                  maxLength={6}
-                  placeholder="000000"
-                  className="max-w-40 text-center font-mono text-xl tracking-[0.4em]"
-                  value={code}
-                  onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
-                />
-              </div>
-              <div className="flex gap-2">
-                <Button disabled={mfaBusy || code.length < 6} onClick={confirmEnable}>
-                  {mfaBusy ? '…' : t('account.mfa.confirm')}
-                </Button>
-                <Button
-                  variant="outline"
-                  onClick={() => {
-                    setSetup(null)
-                    setCode('')
-                  }}
-                >
-                  {t('action.cancel')}
-                </Button>
-              </div>
+              <form className="space-y-4" onSubmit={confirmEnable}>
+                <div className="space-y-1.5">
+                  <Label htmlFor="enable-code">{t('account.mfa.code')}</Label>
+                  <Input
+                    id="enable-code"
+                    inputMode="numeric"
+                    maxLength={6}
+                    placeholder="000000"
+                    className="max-w-40 text-center font-mono text-xl tracking-[0.4em]"
+                    value={code}
+                    onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
+                  />
+                </div>
+                <div className="flex gap-2">
+                  <Button type="submit" disabled={mfaBusy || code.length < 6}>
+                    {mfaBusy ? '…' : t('account.mfa.confirm')}
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => {
+                      setSetup(null)
+                      setCode('')
+                    }}
+                  >
+                    {t('action.cancel')}
+                  </Button>
+                </div>
+              </form>
             </div>
           ) : (
             <div className="space-y-3">

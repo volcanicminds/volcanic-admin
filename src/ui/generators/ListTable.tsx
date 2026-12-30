@@ -59,10 +59,12 @@ export function ListTable({
                   key={f.name}
                   className={col.align === 'right' ? 'text-right' : undefined}
                   style={col.width ? { width: col.width } : undefined}
+                  aria-sort={sort ? (sort.order === 'desc' ? 'descending' : 'ascending') : undefined}
                 >
                   {sortable && onToggleSort ? (
                     <button
-                      className="inline-flex items-center gap-1 hover:text-foreground"
+                      type="button"
+                      className="inline-flex min-h-6 items-center gap-1 hover:text-foreground"
                       onClick={() => onToggleSort(f.name)}
                     >
                       {label}

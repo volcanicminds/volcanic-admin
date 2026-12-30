@@ -346,7 +346,7 @@ export function LoginView() {
               </>
             )}
           </div>
-          <CardTitle className="text-base">{title}</CardTitle>
+          <CardTitle as="h1" className="text-base">{title}</CardTitle>
           <CardDescription>{subtitle}</CardDescription>
         </CardHeader>
         <CardContent>
@@ -394,7 +394,7 @@ export function LoginView() {
                         {plane !== 'control' && (
                           <Link
                             to="/forgot-password"
-                            className="text-xs text-muted-foreground hover:text-foreground"
+                            className="-my-1 inline-flex min-h-6 items-center text-xs text-muted-foreground hover:text-foreground"
                           >
                             {t('login.forgot')}
                           </Link>

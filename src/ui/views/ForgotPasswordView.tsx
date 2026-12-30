@@ -18,7 +18,7 @@ export function ForgotPasswordView() {
     <div className="flex min-h-screen items-center justify-center bg-muted/30 p-4">
       <Card className="w-full max-w-sm">
         <CardHeader className="space-y-1">
-          <CardTitle className="text-xl">{t('forgot.title')}</CardTitle>
+          <CardTitle as="h1" className="text-xl">{t('forgot.title')}</CardTitle>
           <CardDescription>
             {sent ? t('forgot.sent') : t('forgot.prompt')}
           </CardDescription>

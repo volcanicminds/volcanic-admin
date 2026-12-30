@@ -1,6 +1,6 @@
 # volcanic-admin, operational plan
 
-Last updated: 30 December 2026, 3.1 closed; 28 December 2026, phase 3 from the code review; 2 December 2026, plan created.
+Last updated: 30 December 2026, 3.1 and 3.2 closed; 28 December 2026, phase 3 from the code review; 2 December 2026, plan created.
 
 ## Context
 
@@ -91,6 +91,14 @@ and the documentation states the rule. Each step names the defect it removes.
     and after a confirmation; a record opened from another one starts from its own values. `npm audit`
     from 28 advisories to none.
   - Not checked: a screen reader, a real provider.
-  - Seen and left as they are: switches and sort headers are 20 px high and row checkboxes 16, below
-    the 24 of WCAG 2.5.8; the login card has no heading; Enter does nothing in the TOTP enrolment
-    field.
+
+- [x] **3.2 Targets, headings and Enter.** Every control has a target of 24 px at least (WCAG 2.5.8),
+  every page and card a heading, and the code of a TOTP enrolment is confirmed with Enter.
+  Verification: the demo in the browser, each control probed for the area that answers a click.
+  - The checkbox and the switch keep their size and answer on a wider area; the title of a card is an
+    `h2`, an `h1` on the sign-in, forgot-password and reset-password pages; the header of the column
+    a list is sorted by carries `aria-sort`.
+  - 30 December 2026, in Chrome at 1456 px: brands, vehicles, newsletter, users, company, account, the
+    form of a vehicle, sign-in and forgot-password have no control under 24 px; before, the row
+    checkboxes, the switches, the sort headers and the forgot-password link were. The cases are in `test/ui/accessibility.test.ts`.
+  - Not checked: a screen reader.
