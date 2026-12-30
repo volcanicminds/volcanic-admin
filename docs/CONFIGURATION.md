@@ -272,7 +272,32 @@ Past the first three custom row actions, the rest go into an "Actions" menu.
 | `addFields` | `FieldSpec[]` | Add fields absent from the generated manifest. |
 | `excludeFields` | `string[]` | Remove fields by name. |
 | `capabilities` | `Record<name, CapabilityOverride>` | Patch a capability by name (deep-merge); **unknown names are added**. See §5. |
+| `workflow` | `StatusWorkflow` | The transitions of a status field, declared once. See below. |
 | `excludeCapabilities` | `string[]` | Remove capabilities by name. Exclusion wins: a `capabilities` patch for an excluded name is ignored, never added back. |
+
+**Status transitions** (`workflow`): each one becomes a row and bulk action, offered only on the
+records it applies to.
+
+```ts
+workflow: {
+  field: 'status',
+  transitions: {
+    publish: { to: 'published', icon: 'check' },
+    archive: { to: 'archived', from: ['draft', 'published'], icon: 'archive', confirm: true }
+  }
+}
+```
+
+- `from` is the value, or the values, the status may start from; without it, any value but `to`.
+- `label` defaults to `action.<resource>.<transition>`; `icon`, `confirm`, `confirmText` and
+  `target` (default `['row', 'bulk']`) are those of an action (§5).
+- Method, path and roles are those of the route that writes the status, the capability named as
+  the field: a volcanic backend names `PATCH /vehicles/:id/status` `status`. `via` names another
+  one, `via: 'update'` where only the record's own update route writes it: the body then carries
+  the status alone, so that route has to accept a partial body.
+- The transitions take the place of the bare `status` action. Whoever may not call the route gets
+  none, because the manifest leaves the capability out for them.
+- The block decides what is offered, not what is allowed: refusing a transition is the backend's.
 
 ---
 

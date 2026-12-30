@@ -41,6 +41,13 @@ export const mockOverrides: ManifestOverrides = {
     },
 
     vehicle: {
+      workflow: {
+        field: 'status',
+        transitions: {
+          publish: { to: 'published', icon: 'check' },
+          archive: { to: 'archived', from: ['draft', 'published'], icon: 'archive' }
+        }
+      },
       fields: {
         status: { filterable: true, operators: ['eq', 'in'] },
         visible: { filterable: true },

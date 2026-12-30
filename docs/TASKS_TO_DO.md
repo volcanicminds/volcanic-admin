@@ -1,6 +1,6 @@
 # volcanic-admin, operational plan
 
-Last updated: 30 December 2026, 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 2.8, 2.9, 3.1, 3.2 and 3.3 closed, 1.1 done but for TypeScript 7; 28 December 2026, phase 3 from the code review; 2 December 2026, plan created.
+Last updated: 30 December 2026, 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 2.8, 2.9, 2.10, 3.1, 3.2 and 3.3 closed, 1.1 done but for TypeScript 7; 28 December 2026, phase 3 from the code review; 2 December 2026, plan created.
 
 ## Context
 
@@ -97,11 +97,17 @@ that project, not here.
     Observed in Chrome on the vehicles of the demo, whose manifest now describes the image routes as
     a backend does: Publish, Archive, Edit and Delete on the row, no upload and no reorder, with no
     exclusion written.
-- [ ] **2.10 Status transitions declared once.** A block naming the status field and its
+- [x] **2.10 Status transitions declared once.** A block naming the status field and its
   transitions generates the row and bulk actions with their `visibleWhen`, in place of method,
   path, roles and enum repeated on every resource; the `status-workflow` component of
   `docs/ARCHITECTURE.md` does not exist. Verification: publish and archive on a
   sample resource from the block alone.
+  - 30 December 2026: the `workflow` block of a resource (`src/engine/workflow.ts`) turns each
+    transition into a row and bulk action on the route that writes the status, with its method, path
+    and roles; whoever may not call that route gets none. Observed in Chrome on the vehicles of the
+    demo, declared by the block alone: Archive then Publish on a row, each button only where the
+    transition applies, then Archive on five selected rows, run on the four that were not archived.
+    `docs/ARCHITECTURE.md` no longer names `status-workflow`.
 - [ ] **2.11 File widget.** The `file` type falls to a placeholder (`src/ui/widgets/inputs.tsx`):
   upload, a list with name, type and download link, a read-only fallback for media the browser
   cannot preview (HEIC). Verification: upload, list and download observed in the browser.

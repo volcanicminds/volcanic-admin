@@ -16,6 +16,7 @@ export type {
   CapabilityOverride,
   FieldMap
 } from './merge.js'
+export type { StatusTransition, StatusWorkflow } from './workflow.js'
 export { buildMagicQuery, searchFilter, readTotal } from './magic-query.js'
 
 export { createVolcanicDataProvider } from './providers/data.js'

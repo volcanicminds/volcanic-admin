@@ -620,6 +620,7 @@ type FieldMap = Record<string, string>     // resource name to field-name union
 | `addFields` | `FieldSpec[]` | Appended. |
 | `excludeFields` | `F[]` | Removed. |
 | `capabilities` | `Record<string, CapabilityOverride>` | Deep-merge by capability name; unknown names are added. |
+| `workflow` | `StatusWorkflow<F>` | `{ field, via?, transitions: Record<name, { to, from?, label?, icon?, confirm?, confirmText?, target? }> }`. Each transition becomes a row and bulk action in place of the capability named `via` (default: as the field), with its method, path and roles, `payload: { [field]: to }` and `visibleWhen` on `from` (default: any value but `to`). No such capability for this user, no transition. |
 | `excludeCapabilities` | `string[]` | Removed, even when also patched. |
 | `list` | `ListViewSpec<F>` | Collection view. |
 | `form` | `FormViewSpec<F>` | Form and show view. |

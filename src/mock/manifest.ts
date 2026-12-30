@@ -150,31 +150,7 @@ export const mockManifest: Manifest = {
         // The routes of the images, as the backend describes them: the gallery calls them.
         { name: 'images', kind: 'action', method: 'POST', path: '/vehicles/:id/images', roles: ['admin'], target: ['row'] },
         { name: 'reorder', kind: 'action', method: 'PUT', path: '/vehicles/:id/images/reorder', roles: ['admin'], target: ['row'] },
-        {
-          name: 'publish',
-          kind: 'action',
-          method: 'PATCH',
-          path: '/vehicles/:id/status',
-          roles: ['admin'],
-          label: 'action.vehicle.publish',
-          icon: 'check',
-          target: ['row', 'bulk'],
-          payload: { status: 'published' },
-          visibleWhen: { status: { neq: 'published' } },
-          refresh: true
-        },
-        {
-          name: 'archive',
-          kind: 'action',
-          method: 'PATCH',
-          path: '/vehicles/:id/status',
-          roles: ['admin'],
-          label: 'action.vehicle.archive',
-          icon: 'archive',
-          target: ['row', 'bulk'],
-          payload: { status: 'archived' },
-          refresh: true
-        }
+        { name: 'status', kind: 'action', method: 'PATCH', path: '/vehicles/:id/status', roles: ['admin'], target: ['row'] }
       ],
       defaultSort: [{ field: 'importance', order: 'desc' }],
       search: { fields: ['name', 'trimLevel', 'description', 'tag'], operator: 'containsi' },

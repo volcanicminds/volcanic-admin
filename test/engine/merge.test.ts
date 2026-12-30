@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { deepMerge, mergeManifest } from '@/engine/merge'
 import type { ResourceOverride } from '@/engine/merge'
-import type { FieldSpec, Manifest, ResourceSpec } from '@/engine'
+import type { CapabilitySpec, FieldSpec, Manifest, ResourceSpec } from '@/engine'
 import { cap, manifest, resource } from '../helpers/manifest'
 
 describe('deepMerge', () => {
@@ -247,5 +247,69 @@ describe('mergeManifest: card defaults', () => {
       cardDefaults: { cardMaxWidth: 300 }
     })
     expect(m.resources[0].list?.card).toEqual({ maxWidth: 300 })
+  })
+})
+
+describe('mergeManifest: status transitions', () => {
+  const status = cap('action', {
+    name: 'status',
+    method: 'PATCH',
+    path: '/cars/:id/status',
+    roles: ['editor'],
+    target: ['row'],
+    input: { fields: [{ name: 'status' }] }
+  })
+  const workflow = {
+    field: 'status',
+    transitions: { publish: { to: 'published', icon: 'check' }, archive: { to: 'archived', from: 'published', confirm: true } }
+  }
+  const capsOf = (capabilities: CapabilitySpec[], ov: ResourceOverride) =>
+    mergeManifest(manifest({ resources: [resource({ name: 'car', capabilities })] }), { resources: { car: ov } }).resources[0]
+      .capabilities
+
+  it('become actions on the route of the status, which no longer asks for the value by hand', () => {
+    const base = { kind: 'action', method: 'PATCH', path: '/cars/:id/status', roles: ['editor'], target: ['row', 'bulk'], refresh: true }
+    expect(capsOf([cap('list'), status, cap('action', { name: 'print' })], { workflow })).toEqual([
+      cap('list'),
+      {
+        ...base,
+        name: 'publish',
+        label: 'action.car.publish',
+        icon: 'check',
+        payload: { status: 'published' },
+        visibleWhen: { status: { neq: 'published' } }
+      },
+      {
+        ...base,
+        name: 'archive',
+        label: 'action.car.archive',
+        confirm: true,
+        payload: { status: 'archived' },
+        visibleWhen: { status: { in: ['published'] } }
+      },
+      cap('action', { name: 'print' })
+    ])
+  })
+
+  it('are not there for whoever may not call that route', () => {
+    expect(capsOf([cap('list'), cap('update')], { workflow })).toEqual([cap('list'), cap('update')])
+  })
+
+  it('go through the update route where the project says so, which stays', () => {
+    const caps = capsOf([cap('update')], { workflow: { ...workflow, via: 'update' } })
+    expect(caps.map((c) => [c.name, c.kind, c.path])).toEqual([
+      ['update', 'update', '/x/update'],
+      ['publish', 'action', '/x/update'],
+      ['archive', 'action', '/x/update']
+    ])
+  })
+
+  it('take a patch and an exclusion by name', () => {
+    const caps = capsOf([status], {
+      workflow,
+      capabilities: { publish: { roles: ['chief'] } },
+      excludeCapabilities: ['archive']
+    })
+    expect(caps.map((c) => [c.name, c.roles])).toEqual([['publish', ['chief']]])
   })
 })

@@ -10,7 +10,7 @@
  *  - groups: merge by name + append new.
  *  - resources[name]: patch resource props; `fields[name]` deep-merge by name
  *    (intrinsic only); `capabilities[name]` deep-merge by name; `addFields`/
- *    `addCapabilities` append; `exclude*` remove; the ordered view blocks
+ *    `addCapabilities` append; `workflow` puts its transitions in place of the status action; `exclude*` remove; the ordered view blocks
  *    (`list`/`form`) deep-merge (their arrays are replaced wholesale).
  *  - excludeResources / addResources at the top level.
  */
@@ -28,6 +28,7 @@ import type {
   ResourceSpec,
   ValidationSpec
 } from './types/manifest.js'
+import { withTransitions, type StatusWorkflow } from './workflow.js'
 
 /** Resource → its field-name union. A generated `GeneratedFieldMap` (emitted by
  *  `volcanic-admin-pull`) satisfies this; pass it to `ManifestOverrides<FM>` for
@@ -85,6 +86,9 @@ export interface ResourceOverride<F extends string = string>
   excludeFields?: F[]
   /** Patch capabilities by name (deep-merge); unknown names are added. */
   capabilities?: Record<string, CapabilityOverride>
+  /** The transitions of a status field, each one a row and bulk action. A `capabilities` patch
+   *  under the name of a transition applies on top of it. */
+  workflow?: StatusWorkflow<F>
   /** Capability names to remove. */
   excludeCapabilities?: string[]
   /** Ordered collection view (table + card). */
@@ -131,7 +135,7 @@ function mergeGroups(base: GroupSpec[], over: GroupSpec[]): GroupSpec[] {
 }
 
 function applyResourceOverride(r: ResourceSpec, ov: ResourceOverride): ResourceSpec {
-  const { fields, addFields, excludeFields, capabilities, excludeCapabilities, list, form, ...rest } =
+  const { fields, addFields, excludeFields, capabilities, excludeCapabilities, workflow, list, form, ...rest } =
     ov
   const next = deepMerge(r, rest as Partial<ResourceSpec>)
 
@@ -152,7 +156,8 @@ function applyResourceOverride(r: ResourceSpec, ov: ResourceOverride): ResourceS
   // capabilities by name; exclusion wins over a patch for the same name, which would
   // otherwise be re-added as an unknown capability without kind, method or path.
   const excludedCaps = new Set(excludeCapabilities ?? [])
-  let nextCaps = r.capabilities.filter((c) => !excludedCaps.has(c.name))
+  const declared = workflow ? withTransitions(r.name, r.capabilities, workflow) : r.capabilities
+  let nextCaps = declared.filter((c) => !excludedCaps.has(c.name))
   if (capabilities) {
     nextCaps = nextCaps.map((c) => (capabilities[c.name] ? deepMerge(c, capabilities[c.name]) : c))
     for (const [name, patch] of Object.entries(capabilities)) {

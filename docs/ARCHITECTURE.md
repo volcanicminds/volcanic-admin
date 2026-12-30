@@ -418,7 +418,8 @@ Two planes, from domain to presentation:
   1. **manifest tweak** — field reordering (via the order of the view block arrays), labels, allowlist of
      columns/fields, operators, form groups, cards. Zero React.
   2. **field widget** — `form.groups[].fields[].widget = "gallery-reorder"` → custom component for that input.
-  3. **capability/action component** — `capability.component = "status-workflow"` for row/bulk/collection buttons.
+  3. **capability/action component** — `capability.component = "<registered id>"` for row/bulk/collection buttons. The transitions of a
+     status need no component: `workflow` in the overrides declares them (docs/CONFIGURATION.md §3.4).
   4. **view/page** — `views.edit = "vehicle-edit-custom"` or an extra page (dashboard/report) in the project router.
 
 Furthermore L2 fills the **limits of schema-only**: `relation.kind`/`foreignKey`, `image` config, undeclared enums.
