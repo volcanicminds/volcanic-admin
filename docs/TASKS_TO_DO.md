@@ -1,6 +1,6 @@
 # volcanic-admin, operational plan
 
-Last updated: 28 December 2026, phase 3 from the code review; 2 December 2026, plan created.
+Last updated: 30 December 2026, 3.1 closed; 28 December 2026, phase 3 from the code review; 2 December 2026, plan created.
 
 ## Context
 
@@ -67,13 +67,30 @@ The codes after each step (`AUTH-4`, `SAMPLE-16`) are those of the code review o
 An item closes when the proof script gives the opposite outcome, the case is a test of the package
 and the documentation states the rule. Each step names the defect it removes.
 
-- [ ] **3.1 Console side of the backend changes, and dependencies.** The console follows the
+- [x] **3.1 Console side of the backend changes, and dependencies.** The console follows the
   external sign-in contract and reopens a detail page with fresh state. Verification: lint, tests
   and the builds green, the sign-in observed in the browser.
-  - [ ] AUTH-4: the return from an external provider carries a one-time `returnCode`, sent back with
+  - [x] AUTH-4: the return from an external provider carries a one-time `returnCode`, sent back with
     the next step.
-  - [ ] SAMPLE-16: a custom detail page is mounted again when the record id changes.
-  - [ ] PKG-6: Dependencies with known vulnerabilities (`vite`, `react-router`, `papaparse`) at
+  - [x] SAMPLE-16: a custom detail page is mounted again when the record id changes.
+  - [x] PKG-6: Dependencies with known vulnerabilities (`vite`, `react-router`, `papaparse`) at
     their fixed versions.
-  - [ ] PKG-11: `SECURITY.md` and, where missing, `LICENSE`.
-  - [ ] PKG-13: `@types/node` at the major of the required engine.
+  - [x] PKG-11: `SECURITY.md` and, where missing, `LICENSE`.
+  - [x] PKG-13: `@types/node` at the major of the required engine.
+  - The rest of the backend's contract the console follows: the refusals of the sign-in in words, the
+    renewed refresh token and the ones a password change answers with, TOTP enrolment with the code
+    alone, the `version` of a record as the condition of its save, a field that only the create or
+    only the update takes.
+  - Every field, icon button and dialog of the generated pages has a name, and an error is tied to
+    its field.
+  - 30 December 2026, in headless Chrome (the browser extension was not connected), on a real backend
+    with a test provider: sign-in through the provider, a pending and a refused return, a `to` that
+    leads out of the console, password change, TOTP on, off and at sign-in, a save, a save in
+    conflict, a creation. The pages of the two demos at 375, 768 and 1280 px: no horizontal scroll,
+    no control without a name; the focus goes back to the button that opened a dialog, after Escape
+    and after a confirmation; a record opened from another one starts from its own values. `npm audit`
+    from 28 advisories to none.
+  - Not checked: a screen reader, a real provider.
+  - Seen and left as they are: switches and sort headers are 20 px high and row checkboxes 16, below
+    the 24 of WCAG 2.5.8; the login card has no heading; Enter does nothing in the TOTP enrolment
+    field.

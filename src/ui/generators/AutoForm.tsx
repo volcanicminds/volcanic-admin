@@ -3,9 +3,9 @@
  * `formSections` and submits only the fields the form actually manages (so the
  * payload matches the body schema, not the whole fetched record).
  */
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { useForm } from '@refinedev/react-hook-form'
-import { useBack, useDataProvider, useNavigation } from '@refinedev/core'
+import { useBack, useDataProvider, useInvalidate, useNavigation } from '@refinedev/core'
 import { useLocation } from 'react-router'
 import { toast } from 'sonner'
 import { X, Save, AlertCircle } from 'lucide-react'
@@ -15,9 +15,10 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/ui/components/ui/car
 import { UnsavedChangesGuard } from '@/ui/components/UnsavedChangesGuard'
 import { useT, interpolatePath } from '@/engine'
 import type { ResourceModel, ResolvedField } from '@/engine'
-import { FieldInput, emptyToNull, fieldSeed, formFieldName } from '@/ui/widgets/inputs'
+import { FieldInput, fieldSeed, formFieldName } from '@/ui/widgets/inputs'
 import { uploadFiles, pendingFiles } from '@/ui/widgets/upload/rest'
 import { CLONE_STATE_KEY } from './cloneSeed'
+import { formPayload, formSectionsFor, hasUpload, versionCondition } from './formFields'
 import { detailColumns, sectionGridClass, fieldSpanClass, PAGE_BAR } from './layout'
 import { useRecordDocumentTitle } from './documentTitle'
 
@@ -37,16 +38,10 @@ function defaultsFor(fields: ResolvedField[]): Record<string, unknown> {
   return out
 }
 
-/** A field shows in the current form mode unless restricted via `form.visibleOn`. */
-function visibleForAction(field: ResolvedField, action: 'create' | 'edit'): boolean {
-  // A read-only field has no value before the record exists: on create it is an empty box
-  // nobody can fill. On edit it stays, showing what the server wrote.
-  if (field.readOnly && action === 'create') return false
-  return !field.form?.visibleOn || field.form.visibleOn === action
-}
-
 export function AutoForm({ model, action, id, redirect = 'list', title }: AutoFormProps) {
   const t = useT()
+  const formId = useId()
+  const invalidate = useInvalidate()
   const back = useBack()
   const dataProvider = useDataProvider()
   const { list, show, edit } = useNavigation()
@@ -57,9 +52,7 @@ export function AutoForm({ model, action, id, redirect = 'list', title }: AutoFo
   // returns undefined, so onValid awaits this instead — resolved with the record
   // on success, or null on error. Set per-submit right before onFinish.
   const createdResolverRef = useRef<((rec: Record<string, unknown> | null) => void) | null>(null)
-  const sections = model.formSections
-    .map((s) => ({ ...s, fields: s.fields.filter((f) => visibleForAction(f, action)) }))
-    .filter((s) => s.fields.length > 0)
+  const sections = formSectionsFor(model.formSections, action)
   const editableFields = sections.flatMap((s) => s.fields)
 
   // A "Clone" navigation from the show view carries the source record's writable
@@ -93,7 +86,19 @@ export function AutoForm({ model, action, id, redirect = 'list', title }: AutoFo
         const rec = (raw as { data?: Record<string, unknown> })?.data ?? raw
         createdResolverRef.current?.(rec && typeof rec === 'object' ? (rec as Record<string, unknown>) : null)
       },
-      onMutationError: () => createdResolverRef.current?.(null),
+      onMutationError: (error) => {
+        createdResolverRef.current?.(null)
+        // The record in the cache is the old one: read again the next time the page opens. Not now,
+        // or the fresh values would replace what the person wrote.
+        if ((error as { code?: string } | null)?.code === 'VERSION_CONFLICT' && id) {
+          void invalidate({
+            resource: model.spec.name,
+            id,
+            invalidates: ['detail'],
+            invalidationFilters: { refetchType: 'none' }
+          })
+        }
+      },
       // Singletons fetch/update on the base path (no :id) — see data provider.
       meta: model.spec.singleton ? { singleton: true } : undefined
     },
@@ -119,9 +124,7 @@ export function AutoForm({ model, action, id, redirect = 'list', title }: AutoFo
 
   // Image/file fields that upload out-of-band to their own endpoints: excluded
   // from the body, and (on create) the source of files staged in the widget.
-  const uploadFields = editableFields.filter(
-    (f) => (f.type === 'image' || f.type === 'file') && f.image?.endpoints?.upload
-  )
+  const uploadFields = editableFields.filter(hasUpload)
 
   // Unsaved-changes guard: warn before leaving a dirty form. Only in-app link
   // clicks and hard navigation are intercepted (see UnsavedChangesGuard); the
@@ -142,23 +145,9 @@ export function AutoForm({ model, action, id, redirect = 'list', title }: AutoFo
   // without a record (or the promise throws) and refine surfaces the error; either
   // way we stay on the form (guard still armed) so the work is never lost.
   const onValid = async (values: Record<string, unknown>) => {
-    const payload: Record<string, unknown> = {}
-    for (const f of editableFields) {
-      if (f.readOnly) continue
-      // Image/file fields with their own endpoints are managed out-of-band (the
-      // upload widget hits dedicated routes), so they never go in the body.
-      if ((f.type === 'image' || f.type === 'file') && f.image?.endpoints?.upload) continue
-      const key = formFieldName(f)
-      if (key in values) payload[key] = emptyToNull(f, values[key])
-    }
-    // Alt text of a single image (ImageSpec.altField) is a plain column of the record,
-    // edited inside the upload widget rather than declared as its own form field — so
-    // the loop above never sees it. A gallery is excluded: its per-image alt is saved
-    // through the image `update` endpoint, not the body.
-    for (const f of uploadFields) {
-      const altKey = f.image?.altField
-      if (!altKey || f.image?.multiple) continue
-      if (altKey in values) payload[altKey] = values[altKey] === '' ? null : values[altKey]
+    const payload = {
+      ...formPayload(editableFields, values, action),
+      ...(action === 'edit' ? versionCondition(model.fields, record) : {})
     }
     setServerError(null)
     // Arm the bridge before submitting; a mutation callback resolves it.
@@ -246,7 +235,10 @@ export function AutoForm({ model, action, id, redirect = 'list', title }: AutoFo
       </div>
 
       {serverError && (
-        <div className="flex items-start gap-2 rounded-md border border-destructive/50 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+        <div
+          role="alert"
+          className="flex items-start gap-2 rounded-md border border-destructive/50 bg-destructive/10 px-4 py-3 text-sm text-destructive"
+        >
           <AlertCircle className="mt-0.5 size-4 shrink-0" />
           <span>{serverError}</span>
         </div>
@@ -264,14 +256,13 @@ export function AutoForm({ model, action, id, redirect = 'list', title }: AutoFo
           <CardContent className={`${sectionGridClass(cols)} pt-6`}>
             {section.fields.map((field) => (
               <div key={field.name} className={fieldSpanClass(field, cols)}>
-
-                <Label className="mb-1.5 block">
+                <Label id={`${formId}${field.name}-label`} htmlFor={`${formId}${field.name}`} className="mb-1.5 block">
                   {t(field.label ?? `field.${model.spec.name}.${field.name}`)}
-                  {(field.required || field.validation?.required) && (
+                  {!field.readOnly && (field.required || field.validation?.required) && (
                     <span className="ml-0.5 text-destructive">*</span>
                   )}
                 </Label>
-                <FieldInput field={field} control={control} t={t} />
+                <FieldInput id={`${formId}${field.name}`} field={field} control={control} t={t} />
               </div>
             ))}
           </CardContent>

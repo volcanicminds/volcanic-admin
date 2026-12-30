@@ -13,29 +13,10 @@ import { useT } from '@/engine'
 import type { ResolvedField, ResourceModel } from '@/engine'
 import { cn } from '@/lib/utils'
 import { CopyButton, FieldValue, isEmptyValue } from '@/ui/widgets/display'
-import { formFieldName } from '@/ui/widgets/inputs'
 import { RowActions } from '@/ui/actions/ActionButtons'
-import { CLONE_STATE_KEY } from './cloneSeed'
+import { buildCloneSeed, CLONE_STATE_KEY } from './cloneSeed'
 import { detailColumns, detailGridClass, fieldSpanClass, PAGE_BAR } from './layout'
 import { useRecordDocumentTitle, resolveFields } from './documentTitle'
-
-/** Writable form values to carry into a pre-filled create form. Mirrors the
- * AutoForm payload rules: skip read-only fields and image/file fields handled
- * out-of-band (their binaries can't be cloned by copying values). Relations map
- * to their foreign key via formFieldName. Finally `spec.cloneReset` forces any
- * per-resource values (e.g. status → draft) over the copied ones. */
-function buildCloneSeed(model: ResourceModel, record: Record<string, any>): Record<string, unknown> {
-  const seed: Record<string, unknown> = {}
-  for (const section of model.formSections) {
-    for (const field of section.fields) {
-      if (field.readOnly) continue
-      if ((field.type === 'image' || field.type === 'file') && field.image?.endpoints?.upload) continue
-      const key = formFieldName(field)
-      if (record[key] !== undefined) seed[key] = record[key]
-    }
-  }
-  return { ...seed, ...(model.spec.cloneReset ?? {}) }
-}
 
 type Translate = (key?: string, vars?: Record<string, string | number>) => string
 

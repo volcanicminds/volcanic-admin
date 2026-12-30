@@ -17,6 +17,7 @@ import { toast } from 'sonner'
 import { Button } from '@/ui/components/ui/button'
 import { useT } from '@/engine'
 import type { ResourceModel, ResolvedField } from '@/engine'
+import { isSettable, type FormAction } from './formFields'
 
 /** Fields excluded from bulk edit (binary/asset, non-tabular, or write-only). */
 function isBulkEditable(field: ResolvedField): boolean {
@@ -50,6 +51,22 @@ function coerce(field: ResolvedField, value: unknown): unknown {
     return v === 'true' || v === '1' || v === 'yes'
   }
   return value
+}
+
+/** The body of one row of the sheet: the cells of the fields this write takes. */
+export function importBody(
+  fields: ResolvedField[],
+  row: Record<string, unknown>,
+  action: FormAction
+): Record<string, unknown> {
+  const body: Record<string, unknown> = {}
+  for (const field of fields) {
+    const key = columnKey(field)
+    if (key === 'id' || !isSettable(field, action)) continue
+    const value = coerce(field, row[key])
+    if (value !== undefined) body[key] = value
+  }
+  return body
 }
 
 export interface ListIOProps {
@@ -102,7 +119,6 @@ export function ListIO({ model, filters, sorters, canWrite }: ListIOProps) {
 
   const onImport = async (file: File) => {
     setBusy(true)
-    const byKey = new Map(editable.map((f) => [columnKey(f), f]))
     let created = 0
     let updated = 0
     let failed = 0
@@ -126,17 +142,10 @@ export function ListIO({ model, filters, sorters, canWrite }: ListIOProps) {
         }
 
         const id = raw.id != null && String(raw.id).trim() !== '' ? String(raw.id) : undefined
-        const variables: Record<string, unknown> = {}
-        for (const [key, value] of Object.entries(raw)) {
-          if (key === 'id') continue
-          const field = byKey.get(key)
-          if (!field || field.readOnly) continue
-          const v = coerce(field, value)
-          if (v !== undefined) variables[key] = v
-        }
+        const variables = importBody(editable, raw, id ? 'edit' : 'create')
 
-        // Nothing to create and no id to update → skip.
-        if (!id && Object.keys(variables).length === 0) {
+        // A row with nothing this write takes is not a save.
+        if (Object.keys(variables).length === 0) {
           skipped++
           continue
         }
@@ -172,7 +181,7 @@ export function ListIO({ model, filters, sorters, canWrite }: ListIOProps) {
 
   return (
     <div className="flex items-center gap-1">
-      <Button variant="outline" disabled={busy} onClick={onExport}>
+      <Button variant="outline" disabled={busy} aria-label={t('io.export')} title={t('io.export')} onClick={onExport}>
         <Download /> XLS
       </Button>
       {canWrite && (
@@ -187,7 +196,13 @@ export function ListIO({ model, filters, sorters, canWrite }: ListIOProps) {
               if (f) onImport(f)
             }}
           />
-          <Button variant="outline" disabled={busy} onClick={() => inputRef.current?.click()}>
+          <Button
+            variant="outline"
+            disabled={busy}
+            aria-label={t('io.import')}
+            title={t('io.import')}
+            onClick={() => inputRef.current?.click()}
+          >
             <Upload /> XLS
           </Button>
         </>

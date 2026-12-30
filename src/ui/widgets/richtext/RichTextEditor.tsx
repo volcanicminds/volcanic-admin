@@ -241,7 +241,7 @@ function Toolbar({ editor, actions, t }: { editor: Editor; actions: RichTextActi
   )
 }
 
-export default function RichTextEditor({ field, value, onChange, disabled, t }: WidgetProps) {
+export default function RichTextEditor({ field, value, onChange, disabled, aria, t }: WidgetProps) {
   // `form.rows` = visible text rows. One prose-sm row is ~1.5rem, so the inline
   // min-height (which beats the class below) lands on the requested row count.
   const rows = field.form?.rows
@@ -270,7 +270,18 @@ export default function RichTextEditor({ field, value, onChange, disabled, t }: 
     editorProps: {
       attributes: {
         class: 'prose prose-sm max-w-none min-h-[8rem] px-3 py-2 focus:outline-none',
-        ...(minHeight ? { style: `min-height: ${minHeight}` } : {})
+        ...(minHeight ? { style: `min-height: ${minHeight}` } : {}),
+        // An editable element is no form control, and a label's `htmlFor` does not name it.
+        ...(aria
+          ? {
+              role: 'textbox',
+              'aria-multiline': 'true',
+              id: aria.id,
+              'aria-labelledby': `${aria.id}-label`,
+              ...(aria['aria-describedby'] ? { 'aria-describedby': aria['aria-describedby'] } : {}),
+              ...(aria['aria-invalid'] ? { 'aria-invalid': 'true' } : {})
+            }
+          : {})
       }
     },
     // TipTap also fires onUpdate when WE load content (editor init, and the

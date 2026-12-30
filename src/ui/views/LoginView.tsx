@@ -8,11 +8,20 @@
  * flow with a step when the provider sends the browser back. Methods and providers are drawn by id
  * with this console's own labels: the backend sends codes, never labels.
  */
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router'
+import { useCallback, useEffect, useState } from 'react'
+import { Link, Navigate, useLocation } from 'react-router'
 import { useLogin } from '@refinedev/core'
-import { useAuthClient, useTenant, useT, tokenStore } from '@/engine'
-import type { FlowOption, FlowPending } from '@/engine'
+import {
+  useAuthClient,
+  useTenant,
+  useT,
+  tokenStore,
+  takeReturn,
+  safePath,
+  withoutForeignTarget,
+  refusalText
+} from '@/engine'
+import type { AuthFailure, FlowOption, FlowPending } from '@/engine'
 import { FLOW_ENDING_CODES } from '@/engine'
 import { Button } from '@/ui/components/ui/button'
 import { Input } from '@/ui/components/ui/input'
@@ -25,47 +34,12 @@ import vmLogoDark from '@/assets/volcanicminds-dark.svg'
 
 const otpClass = 'text-center font-mono text-xl tracking-[0.4em]'
 
-// A refusal code and the key that says it. A code missing here shows the backend's message.
-const ERROR_KEYS: Record<string, string> = {
-  AUTH_INVALID_CREDENTIALS: 'error.invalidCredentials',
-  PASSWORD_TO_BE_CHANGED: 'error.passwordExpired',
-  TENANT_NOT_FOUND: 'login.error.unknownOrganization',
-  FLOW_CODE_INVALID: 'login.error.codeInvalid',
-  FLOW_CODE_EXPIRED: 'login.error.codeExpired',
-  FLOW_SEND_LIMIT: 'login.error.sendLimit',
-  FLOW_ATTEMPTS_EXHAUSTED: 'login.error.attemptsExhausted',
-  FLOW_EXPIRED: 'login.error.flowExpired',
-  FLOW_REQUIRED: 'login.error.flowExpired',
-  FLOW_ENROLMENT_REFUSED: 'login.error.enrolmentRefused',
-  FLOW_METHOD_NOT_ALLOWED: 'login.error.methodNotAllowed',
-  IDP_DENIED: 'login.error.idpDenied',
-  IDP_RETURN_INVALID: 'login.error.idpFailed',
-  IDP_UNAVAILABLE: 'login.error.idpFailed',
-  IDP_UNKNOWN_PROVIDER: 'login.error.idpFailed',
-  IDP_IDENTITY_NOT_LINKED: 'login.error.idpNotLinked',
-  ACCOUNT_PENDING_APPROVAL: 'login.error.pendingApproval'
-}
-
 /** The methods this console can draw as a stage. Any other is a consumer's, and ends in a message. */
 const DRAWN_STAGES = new Set(['totp', 'email-otp'])
 
-/** How long a provider's return may lag behind the step, in tries one second apart. */
-const RETURN_TRIES = 5
-
-interface LoginFailure {
-  message?: string
-  code?: string
-  remaining?: number
-  retryAt?: string
-}
-
-/** A path the provider's return may land on: this console's own, never another host. */
-function safePath(value: string | null): string | undefined {
-  if (!value || !value.startsWith('/') || value.startsWith('//') || value.includes('\\')) return undefined
-  return value
-}
-
 export function LoginView() {
+  // The router's own location: a path without the basename, which is how a redirect takes it.
+  const location = useLocation()
   const { mutateAsync: login, isLoading } = useLogin()
   const client = useAuthClient()
   const t = useT()
@@ -90,6 +64,10 @@ export function LoginView() {
   const [password, setPassword] = useState('')
   const [code, setCode] = useState('')
   const [error, setError] = useState<string | null>(null)
+  // Whether the last refusal may be an account that was never confirmed, and what became of the
+  // request to mail the confirmation again.
+  const [mayResend, setMayResend] = useState(false)
+  const [resent, setResent] = useState(false)
   // The identifiers of the plane. Unknown until read (and before a tenant is named, where the
   // header resolver needs one): the password alone, the framework's default, is drawn meanwhile.
   const [identifiers, setIdentifiers] = useState<FlowOption[] | null>(null)
@@ -116,32 +94,29 @@ export function LoginView() {
     return () => clearInterval(timer)
   }, [pending])
 
-  const describe = useCallback(
-    (e: LoginFailure | undefined, fallback: string) => {
-      const key = e?.code ? ERROR_KEYS[e.code] : undefined
-      const text = key ? t(key) : (e?.message ?? fallback)
-      return e?.remaining !== undefined && e.remaining > 0
-        ? `${text} ${t('login.error.remaining', { remaining: e.remaining })}`
-        : text
-    },
-    [t]
-  )
-
   const restart = useCallback(() => {
     setPending(null)
     setChosen(null)
     setCode('')
   }, [])
 
+  const clearNotes = useCallback(() => {
+    setError(null)
+    setMayResend(false)
+    setResent(false)
+  }, [])
+
   /** One request of the flow, and what the screen does with its answer. */
   const run = useCallback(
-    async (params: Record<string, unknown>): Promise<LoginFailure | undefined> => {
-      setError(null)
+    async (params: Record<string, unknown>): Promise<AuthFailure | undefined> => {
+      clearNotes()
       const result: any = await login(params)
       if (!result?.success) {
-        const failure: LoginFailure = result?.error ?? {}
+        const failure: AuthFailure = result?.error ?? {}
         if (failure.code && FLOW_ENDING_CODES.has(failure.code)) restart()
-        setError(describe(failure, t('error.invalidCredentials')))
+        setError(refusalText(t, failure, t('error.invalidCredentials')))
+        // The backend answers an unconfirmed account as it answers a wrong password.
+        setMayResend(plane !== 'control' && failure.code === 'AUTH_INVALID_CREDENTIALS')
         return failure
       }
       if (!result.pending) return undefined // the session: the provider redirects
@@ -160,29 +135,38 @@ export function LoginView() {
       )
       return undefined
     },
-    [login, describe, restart, t]
+    [login, clearNotes, restart, plane, t]
   )
 
-  // The return from an external provider: the browser comes back with nothing but the flow, and
-  // the step that follows is what resolves the subject and issues the session (§5.5). A step that
-  // overtakes the browser's own arrival answers IDP_RETURN_PENDING, and is repeated.
-  const resumed = useRef(false)
+  // The return from an external provider: the step that sends back its one-time code is what
+  // resolves the subject and issues the session (§5.5). It is made without a code too, because the
+  // reason of a failed return is in the answer. The code is handed over once, so a second run of
+  // this effect does nothing.
   useEffect(() => {
-    const method = tokenStore.getResume()
-    if (!method || resumed.current) return
-    resumed.current = true
-    tokenStore.setResume(undefined)
-    const redirectTo = safePath(new URLSearchParams(window.location.search).get('returnTo')) ?? '/'
+    const back = takeReturn()
+    if (!back) return
     setReturning(true)
     void (async () => {
-      for (let attempt = 1; attempt <= RETURN_TRIES; attempt++) {
-        const failure = await run({ flow: 'step', method, redirectTo })
-        if (failure?.code !== 'IDP_RETURN_PENDING' || attempt === RETURN_TRIES) break
-        await new Promise((resolve) => setTimeout(resolve, 1000))
+      const failure = await run({ flow: 'step', ...back })
+      // The flow is still open with a return nobody can use: it is closed, and the person starts over.
+      if (failure?.code === 'FLOW_CODE_INVALID') {
+        void client.flowCancel()
+        restart()
+        setError(t('login.error.returnInvalid'))
       }
       setReturning(false)
     })()
-  }, [run])
+  }, [run, client, restart, t])
+
+  const onResendConfirmation = async () => {
+    clearNotes()
+    try {
+      await client.resendConfirmation(email)
+      setResent(true)
+    } catch (e: any) {
+      setError(refusalText(t, e, t('error.generic')))
+    }
+  }
 
   /** Names the tenant before the first request: the auth client reads the header from the store. */
   const nameTenant = (): boolean => {
@@ -210,7 +194,12 @@ export function LoginView() {
 
   const onProvider = (provider: string) => {
     if (!nameTenant()) return
-    const returnTo = safePath(window.location.pathname + window.location.search)
+    // The login route names the page the person was sent away from; anywhere else it is this one.
+    const returnTo = safePath(
+      location.pathname === '/login'
+        ? new URLSearchParams(location.search).get('to')
+        : location.pathname + location.search
+    )
     void run({
       flow: 'start',
       method: 'oidc',
@@ -233,21 +222,24 @@ export function LoginView() {
 
   const onSend = async () => {
     if (!option) return
-    setError(null)
+    clearNotes()
     try {
       // As an identifier the send names the address again; as a verifier it goes to the one on file.
       setPending(await client.flowChallenge(option.id, option.kind === 'identifier' ? { email } : {}))
     } catch (e: any) {
       if (e?.code && FLOW_ENDING_CODES.has(e.code)) restart()
-      setError(describe(e, t('error.generic')))
+      setError(refusalText(t, e, t('error.generic')))
     }
   }
 
   const onCancel = () => {
     void client.flowCancel()
     restart()
-    setError(null)
+    clearNotes()
   }
+
+  const cleaned = withoutForeignTarget(location.search)
+  if (cleaned !== undefined) return <Navigate to={{ pathname: location.pathname, search: cleaned }} replace />
 
   const enrolment = option?.enrol
   const setup = typeof enrolment === 'object' ? enrolment : null
@@ -293,7 +285,22 @@ export function LoginView() {
     </div>
   )
 
-  const errorLine = error && <p className="text-sm text-destructive">{error}</p>
+  const errorLine = error ? (
+    <div className="space-y-1.5 text-sm">
+      <p role="alert" className="text-destructive">
+        {error}
+      </p>
+      {mayResend && email && (
+        <Button type="button" variant="link" className="h-auto min-h-6 p-0" onClick={onResendConfirmation}>
+          {t('login.confirmation.resend')}
+        </Button>
+      )}
+    </div>
+  ) : resent ? (
+    <p role="status" className="text-sm text-muted-foreground">
+      {t('login.confirmation.sent')}
+    </p>
+  ) : null
 
   const cancelButton = (
     <button

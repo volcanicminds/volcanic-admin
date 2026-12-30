@@ -229,11 +229,12 @@ export function ListView({ model }: { model: ResourceModel }) {
               }}
             >
               <Input
+                aria-label={t('action.search')}
                 placeholder={t('action.search')}
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
               />
-              <Button type="submit" variant="secondary" size="icon">
+              <Button type="submit" variant="secondary" size="icon" aria-label={t('action.search')}>
                 <Search />
               </Button>
             </form>

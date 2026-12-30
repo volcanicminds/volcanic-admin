@@ -211,7 +211,7 @@ form: {
 | `colSpan` | `number` | Columns the field spans in the grid (capped at the group/form columns). `image`/`richtext` always span the full row. |
 | `colStart` | `number` | Force the field to start at this **1-based** grid column (md+, capped at the grid width). Leaves the earlier cells of the row empty and breaks to the next row when that column is already taken — used to align columns / break a row deliberately. |
 | `rowSpan` | `number` | Make the field span this many grid **rows** (md+) — e.g. a tall textarea sitting beside several stacked single-row fields in another column. |
-| `visibleOn` | `'create' \| 'edit'` | Restrict to one mode (omitted = both). |
+| `visibleOn` | `'create' \| 'edit'` | Draw the field in one mode only (omitted = both). It cannot make a write take a field: see `form` in §4. |
 | `placeholder` | i18n key | |
 | `suggestions` | `(string \| number)[]` | Non-binding suggestions for the `combobox` widget (editable dropdown). |
 | `rows` | `number` | Visible text rows for the `textarea`/`richtext` widgets — the editing height of the field, unrelated to `rowSpan` (grid cells). Default: 8 rows for `richtext`, 4 for a textarea. |
@@ -232,7 +232,12 @@ topbar while the record scrolls, so Save / Edit / Delete stay reachable on long
 forms. Saving an **edit** redirects to the record's **detail (show)** view (not
 the list), keeping context. `readOnly` fields (including output-only fields the
 BE marks read-only) render disabled on edit, are left off the create form (they
-have no value before the record exists) and are never submitted. A page that
+have no value before the record exists) and are never submitted, with one
+exception: a numeric read-only `version` goes back with every edit as the
+condition of the save. The backend answers 409 `VERSION_CONFLICT` when somebody
+changed the record since the form was filled, and the form stays open with what
+was written. A route of a project that describes such a field must accept
+`version` in its update body, or leave it out of the response. A page that
 throws while rendering shows a translated error inside the main area
 (`error.page`, `error.pageHint`); the menu and the header keep working, and
 moving to another page clears it.
@@ -268,7 +273,8 @@ shared by every view. Presentation and ordering are NOT here; they live in the
 | `label` | i18n key | Default label for all views (a view entry may override it). |
 | `required` | `boolean` | Client `required` rule + `*` marker. |
 | `readOnly` | `boolean` | Excluded from the write payload; shown read-only on edit, absent from the create form. |
-| `writeOnly` | `boolean` | Present in the write body, never read/listed (e.g. password). Excluded from table columns and bulk export/import. |
+| `form` | `{ visibleOn?: 'create' \| 'edit' }` | The only write that takes the field, as the backend describes it from the two request bodies. On the other write the field is never sent; the edit form shows it read-only, the create form leaves it out. The interpreter exposes it as `settableOn`. |
+| `writeOnly` | `boolean` | Present in the write body, never read/listed (e.g. password). Excluded from table columns and bulk export/import, and from the body when it is blank. |
 | `nullable` | `boolean` | |
 | `default` | `unknown` | Create-form default value. |
 | `help` | i18n key | Helper text under the input. |

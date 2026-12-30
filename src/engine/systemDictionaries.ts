@@ -49,6 +49,7 @@ const FIELDS: Record<string, Pair> = {
   provider: { en: 'Provider', it: 'Provider' },
   flowId: { en: 'Flow ID', it: 'ID flusso' },
   sid: { en: 'Session', it: 'Sessione' },
+  impersonationId: { en: 'Impersonation ID', it: 'ID impersonificazione' },
   slug: { en: 'Slug', it: 'Slug' },
   strategy: { en: 'Strategy', it: 'Strategia' },
   engine: { en: 'Engine', it: 'Motore' },
@@ -64,11 +65,11 @@ const USER = ['id', 'username', 'email', 'password', 'blocked', 'blockedReason',
   'confirmedAt', 'approved', 'approvedAt', 'roles', 'attributes', 'mfaEnabled', 'version', 'createdAt', 'updatedAt']
 const SYSTEM_USER = ['id', 'email', 'password', 'roles', 'blocked', 'blockedReason', 'blockedAt',
   'mfaEnabled', 'version', 'createdAt', 'updatedAt']
-const TOKEN = ['id', 'name', 'description', 'expiresAt', 'roles']
+const TOKEN = ['id', 'name', 'description', 'expiresAt', 'roles', 'version']
 const GOVERNANCE_LOG = ['id', 'occurredAt', 'action', 'outcome', 'intentId', 'actorId', 'actorKind', 'tenantId',
   'targetId', 'detail', 'requestId', 'ip']
 const ACCESS_LOG = ['id', 'occurredAt', 'scope', 'event', 'outcome', 'code', 'subjectId', 'methods', 'provider',
-  'flowId', 'sid', 'ip']
+  'flowId', 'sid', 'ip', 'impersonationId']
 const TENANT = ['id', 'name', 'slug', 'strategy', 'engine', 'locator', 'schemaVersion', 'status', 'movedTo',
   'config', 'admin', 'createdAt', 'updatedAt']
 
@@ -133,7 +134,9 @@ const ENUMS: Record<string, Record<string, Pair>> = {
     active: { en: 'Active', it: 'Attivo' },
     suspended: { en: 'Suspended', it: 'Sospeso' },
     archived: { en: 'Archived', it: 'Archiviato' },
+    moving: { en: 'Moving', it: 'In spostamento' },
     moved: { en: 'Moved', it: 'Spostato' },
+    destroying: { en: 'Being destroyed', it: 'In distruzione' },
     destroyed: { en: 'Destroyed', it: 'Distrutto' }
   }
 }
@@ -160,11 +163,62 @@ const ACTIONS: Record<string, Record<string, Pair>> = {
     pair: { en: 'Pair', it: 'Abbina' },
     block: { en: 'Block', it: 'Blocca' },
     unblock: { en: 'Unblock', it: 'Sblocca' }
+  },
+  systemUser: {
+    block: { en: 'Block', it: 'Blocca' },
+    unblock: { en: 'Unblock', it: 'Sblocca' },
+    reset: { en: 'Reset two-factor', it: 'Reimposta i due fattori' }
+  },
+  systemToken: {
+    reissue: { en: 'Reissue', it: 'Riemetti' },
+    block: { en: 'Block', it: 'Blocca' },
+    unblock: { en: 'Unblock', it: 'Sblocca' }
+  },
+  tenant: {
+    suspend: { en: 'Suspend', it: 'Sospendi' },
+    restore: { en: 'Restore', it: 'Riattiva' },
+    impersonate: { en: 'Act as a user', it: 'Entra come utente' },
+    end: { en: 'End the assumed session', it: 'Chiudi la sessione assunta' },
+    exports: { en: 'Export', it: 'Esporta' },
+    exports_get: { en: 'Exports', it: 'Esportazioni' },
+    exports_get_get: { en: 'Export details', it: "Dettagli dell'esportazione" },
+    import: { en: 'Import', it: 'Importa' },
+    move: { en: 'Move', it: 'Sposta' },
+    'destruction-request': { en: 'Request destruction', it: 'Richiedi la distruzione' },
+    data: { en: 'Destroy the data', it: 'Distruggi i dati' },
+    'identity-providers': { en: 'Identity providers', it: 'Provider di identità' },
+    'identity-providers_post': { en: 'Add an identity provider', it: 'Aggiungi un provider di identità' },
+    'identity-providers_get': { en: 'Identity provider details', it: 'Dettagli del provider di identità' },
+    'identity-providers_put': { en: 'Edit an identity provider', it: 'Modifica un provider di identità' },
+    'identity-providers_delete': { en: 'Remove an identity provider', it: 'Rimuovi un provider di identità' }
   }
+}
+
+/** What the dialogs of those actions ask for: an input with no label of its own reads `field.<name>`. */
+const INPUTS: Record<string, Pair> = {
+  name: FIELDS.name,
+  slug: FIELDS.slug,
+  locator: FIELDS.locator,
+  status: FIELDS.status,
+  config: FIELDS.config,
+  reason: { en: 'Reason', it: 'Motivo' },
+  token: { en: 'Request token', it: 'Codice della richiesta' },
+  otp: { en: 'Two-factor code', it: 'Codice a due fattori' },
+  profile: { en: 'Profile', it: 'Profilo' },
+  move: { en: 'For a move', it: 'Per uno spostamento' },
+  package: { en: 'Package', it: 'Pacchetto' },
+  founderPassword: { en: "Founder's password", it: 'Password del fondatore' },
+  destination: { en: 'Destination', it: 'Destinazione' },
+  userId: { en: 'User', it: 'Utente' },
+  key: { en: 'Key', it: 'Chiave' },
+  type: { en: 'Type', it: 'Tipo' },
+  clientSecret: { en: 'Client secret', it: 'Segreto del client' }
 }
 
 function build(locale: keyof Pair): Record<string, string> {
   const out: Record<string, string> = {}
+  for (const [name, label] of Object.entries(INPUTS)) out[`field.${name}`] = label[locale]
+  out['input.tenant.impersonate.userId'] = locale === 'it' ? "ID dell'utente" : 'User ID'
   for (const [name, res] of Object.entries(RESOURCES)) {
     out[`res.${name}.singular`] = res.singular[locale]
     out[`res.${name}.plural`] = res.plural[locale]

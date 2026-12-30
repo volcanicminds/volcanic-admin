@@ -15,6 +15,8 @@ import type { AuthClient, AuthData, FlowAnswer, FlowOption, FlowPending, MfaSetu
 const MFA_KEY = 'volcanic.admin.mock.mfa'
 const DEMO_CODE = '123456'
 const DEMO_IDENTIFIER_CODE = '12345678'
+/** What the demo provider sends back with: 43 characters, as the backend's one-time code. */
+const DEMO_RETURN_CODE = 'demo-return-code'.padEnd(43, '0')
 
 let currentEmail = 'admin@acme.example'
 // The plane decides which catalogue the session's roles come from: a tenant's users hold
@@ -114,15 +116,21 @@ export const mockAuthClient: AuthClient = {
       return pending({ id: 'email-otp', kind: 'identifier', challenge: emailChallenge() })
     }
     if (method === 'oidc') {
-      // The provider is the console itself: the page reloads and the login resumes.
-      return pending({ id: 'oidc', kind: 'identifier', action: { type: 'redirect', url: window.location.href } })
+      // The provider is the console itself: the page reloads and the login resumes. The query is
+      // always there, because an address that differs only in the fragment would not reload.
+      const query = new URLSearchParams({ returnTo: String(input.returnTo ?? '/') })
+      const url = `${window.location.origin}/?${query}#returnCode=${DEMO_RETURN_CODE}`
+      return pending({ id: 'oidc', kind: 'identifier', action: { type: 'redirect', url } })
     }
     throw refusal('Method not allowed', 'FLOW_METHOD_NOT_ALLOWED')
   },
 
   flowStep: async (method, input = {}, action) => {
-    // The reload of a provider login empties this module: the return is all the mock checks.
-    if (method === 'oidc') return session()
+    // The reload of a provider login empties this module: the code of the return is all it checks.
+    if (method === 'oidc') {
+      if (input.returnCode === DEMO_RETURN_CODE) return session()
+      throw refusal('Invalid code', 'FLOW_CODE_INVALID', { remaining: 4 })
+    }
     const option = stage.find((o) => o.id === method)
     if (!option) throw refusal('No flow in progress', 'FLOW_REQUIRED')
     if (action === 'enrol') return pending({ ...option, enrol: mfaSetup() })
@@ -150,7 +158,7 @@ export const mockAuthClient: AuthClient = {
 
   setupMfa: async () => mfaSetup(),
 
-  enableMfa: async (_secret, code) => {
+  enableMfa: async (code) => {
     if (code !== DEMO_CODE) throw new Error('Invalid code')
     localStorage.setItem(MFA_KEY, '1')
     return {}
@@ -162,12 +170,15 @@ export const mockAuthClient: AuthClient = {
   },
 
   changePassword: async (_email, oldPassword, newPassword1, newPassword2) => {
-    if (oldPassword === 'wrong') throw new Error('Current password is incorrect')
+    // A wrong current password is a bare 403 on the backend, with no code.
+    if (oldPassword === 'wrong') throw Object.assign(new Error('Wrong credentials'), { status: 403, statusCode: 403 })
     if (newPassword1 !== newPassword2) throw new Error('Passwords do not match')
-    return {}
+    const { token, refreshToken } = authData()
+    return { token, refreshToken }
   },
 
   forgotPassword: async () => ({}),
+  resendConfirmation: async () => ({}),
   resetPassword: async () => ({}),
   me: async () => identity(),
   logout: async () => ({}),

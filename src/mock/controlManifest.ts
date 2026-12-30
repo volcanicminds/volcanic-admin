@@ -1,7 +1,7 @@
 /**
  * Control-plane manifest for the mock console. NOT written by hand.
  *
- * Dumped from the backend own lib/api/{system,tenants}/routes.ts through the real loader and
+ * Dumped from every routes.ts under the backend's lib/api through the real loader and
  * the real manifest generator, so this demo renders what the framework emits: the operators as
  * a resource under a two-segment prefix (T-10.20), and the two tied calls of a container
  * destruction with the body the second one asks for (T-10.21). Regenerate it the same way when
@@ -13,7 +13,7 @@ import type { Manifest } from "@/engine"
 
 export const mockControlManifest: Manifest = {
   "version": 2,
-  "generatedAt": "2026-10-02T13:46:59.469Z",
+  "generatedAt": "2026-12-28T00:00:00.000Z",
   "i18n": {
     "defaultLocale": "en",
     "locales": [
@@ -50,6 +50,539 @@ export const mockControlManifest: Manifest = {
   ],
   "enums": {},
   "resources": [
+    {
+      "name": "systemAccessLog",
+      "path": "system/access-log",
+      "label": {
+        "singular": "res.systemAccessLog.singular",
+        "plural": "res.systemAccessLog.plural"
+      },
+      "capabilities": [
+        {
+          "name": "list",
+          "kind": "list",
+          "method": "GET",
+          "path": "/system/access-log",
+          "roles": [
+            "system:auditor",
+            "system:admin"
+          ]
+        }
+      ],
+      "fields": [
+        {
+          "name": "id",
+          "type": "string",
+          "readOnly": true
+        },
+        {
+          "name": "occurredAt",
+          "type": "datetime",
+          "readOnly": true
+        },
+        {
+          "name": "scope",
+          "type": "enum",
+          "enum": [
+            {
+              "value": "tenant",
+              "label": "enum.scope.tenant"
+            },
+            {
+              "value": "control",
+              "label": "enum.scope.control"
+            }
+          ],
+          "readOnly": true
+        },
+        {
+          "name": "event",
+          "type": "string",
+          "readOnly": true
+        },
+        {
+          "name": "outcome",
+          "type": "enum",
+          "enum": [
+            {
+              "value": "success",
+              "label": "enum.outcome.success"
+            },
+            {
+              "value": "failure",
+              "label": "enum.outcome.failure"
+            }
+          ],
+          "readOnly": true
+        },
+        {
+          "name": "code",
+          "type": "string",
+          "readOnly": true
+        },
+        {
+          "name": "subjectId",
+          "type": "string",
+          "readOnly": true
+        },
+        {
+          "name": "methods",
+          "type": "enum",
+          "multiple": true,
+          "readOnly": true
+        },
+        {
+          "name": "provider",
+          "type": "string",
+          "readOnly": true
+        },
+        {
+          "name": "flowId",
+          "type": "string",
+          "readOnly": true
+        },
+        {
+          "name": "sid",
+          "type": "uuid",
+          "readOnly": true
+        },
+        {
+          "name": "ip",
+          "type": "string",
+          "readOnly": true
+        },
+        {
+          "name": "impersonationId",
+          "type": "string",
+          "readOnly": true
+        }
+      ],
+      "group": "system",
+      "titleField": "event",
+      "subtitleField": "occurredAt"
+    },
+    {
+      "name": "governanceLog",
+      "path": "system/governance-log",
+      "label": {
+        "singular": "res.governanceLog.singular",
+        "plural": "res.governanceLog.plural"
+      },
+      "capabilities": [
+        {
+          "name": "list",
+          "kind": "list",
+          "method": "GET",
+          "path": "/system/governance-log",
+          "roles": [
+            "system:auditor",
+            "system:admin"
+          ]
+        }
+      ],
+      "fields": [
+        {
+          "name": "id",
+          "type": "string",
+          "readOnly": true
+        },
+        {
+          "name": "occurredAt",
+          "type": "datetime",
+          "readOnly": true
+        },
+        {
+          "name": "action",
+          "type": "string",
+          "readOnly": true
+        },
+        {
+          "name": "outcome",
+          "type": "enum",
+          "enum": [
+            {
+              "value": "success",
+              "label": "enum.outcome.success"
+            },
+            {
+              "value": "intent",
+              "label": "enum.outcome.intent"
+            },
+            {
+              "value": "failure",
+              "label": "enum.outcome.failure"
+            }
+          ],
+          "readOnly": true
+        },
+        {
+          "name": "intentId",
+          "type": "string",
+          "readOnly": true
+        },
+        {
+          "name": "actorId",
+          "type": "string",
+          "readOnly": true
+        },
+        {
+          "name": "actorKind",
+          "type": "enum",
+          "enum": [
+            {
+              "value": "user",
+              "label": "enum.actorKind.user"
+            },
+            {
+              "value": "system_user",
+              "label": "enum.actorKind.system_user"
+            },
+            {
+              "value": "token",
+              "label": "enum.actorKind.token"
+            }
+          ],
+          "readOnly": true
+        },
+        {
+          "name": "tenantId",
+          "type": "string",
+          "readOnly": true
+        },
+        {
+          "name": "targetId",
+          "type": "string",
+          "readOnly": true
+        },
+        {
+          "name": "detail",
+          "type": "json",
+          "readOnly": true
+        },
+        {
+          "name": "requestId",
+          "type": "string",
+          "readOnly": true
+        },
+        {
+          "name": "ip",
+          "type": "string",
+          "readOnly": true
+        }
+      ],
+      "group": "system",
+      "titleField": "action",
+      "subtitleField": "occurredAt"
+    },
+    {
+      "name": "systemUser",
+      "path": "system/users",
+      "label": {
+        "singular": "res.systemUser.singular",
+        "plural": "res.systemUser.plural"
+      },
+      "capabilities": [
+        {
+          "name": "list",
+          "kind": "list",
+          "method": "GET",
+          "path": "/system/users",
+          "roles": [
+            "system:admin"
+          ]
+        },
+        {
+          "name": "read",
+          "kind": "read",
+          "method": "GET",
+          "path": "/system/users/:id",
+          "roles": [
+            "system:admin"
+          ]
+        },
+        {
+          "name": "create",
+          "kind": "create",
+          "method": "POST",
+          "path": "/system/users",
+          "roles": [
+            "system:admin"
+          ]
+        },
+        {
+          "name": "update",
+          "kind": "update",
+          "method": "PUT",
+          "path": "/system/users/:id",
+          "roles": [
+            "system:admin"
+          ]
+        },
+        {
+          "name": "delete",
+          "kind": "delete",
+          "method": "DELETE",
+          "path": "/system/users/:id",
+          "roles": [
+            "system:admin"
+          ],
+          "target": [
+            "row"
+          ]
+        },
+        {
+          "name": "block",
+          "kind": "action",
+          "method": "POST",
+          "path": "/system/users/:id/block",
+          "roles": [
+            "system:admin"
+          ],
+          "label": "action.systemUser.block",
+          "target": [
+            "row"
+          ],
+          "input": {
+            "fields": [
+              {
+                "name": "reason",
+                "type": "string",
+                "widget": "textarea"
+              }
+            ]
+          }
+        },
+        {
+          "name": "unblock",
+          "kind": "action",
+          "method": "POST",
+          "path": "/system/users/:id/unblock",
+          "roles": [
+            "system:admin"
+          ],
+          "label": "action.systemUser.unblock",
+          "target": [
+            "row"
+          ]
+        },
+        {
+          "name": "reset",
+          "kind": "action",
+          "method": "POST",
+          "path": "/system/users/:id/mfa/reset",
+          "roles": [
+            "system:admin"
+          ],
+          "label": "action.systemUser.reset",
+          "target": [
+            "row"
+          ]
+        }
+      ],
+      "fields": [
+        {
+          "name": "id",
+          "type": "string",
+          "readOnly": true
+        },
+        {
+          "name": "email",
+          "type": "string"
+        },
+        {
+          "name": "roles",
+          "type": "enum",
+          "multiple": true
+        },
+        {
+          "name": "blocked",
+          "type": "boolean",
+          "readOnly": true
+        },
+        {
+          "name": "blockedReason",
+          "type": "string",
+          "readOnly": true
+        },
+        {
+          "name": "blockedAt",
+          "type": "datetime",
+          "readOnly": true
+        },
+        {
+          "name": "mfaEnabled",
+          "type": "boolean",
+          "readOnly": true
+        },
+        {
+          "name": "version",
+          "type": "number",
+          "readOnly": true
+        },
+        {
+          "name": "createdAt",
+          "type": "datetime",
+          "readOnly": true
+        },
+        {
+          "name": "updatedAt",
+          "type": "datetime",
+          "readOnly": true
+        },
+        {
+          "name": "password",
+          "type": "string",
+          "writeOnly": true,
+          "form": {
+            "visibleOn": "create"
+          }
+        }
+      ],
+      "group": "system",
+      "titleField": "email"
+    },
+    {
+      "name": "systemToken",
+      "path": "system/tokens",
+      "label": {
+        "singular": "res.systemToken.singular",
+        "plural": "res.systemToken.plural"
+      },
+      "capabilities": [
+        {
+          "name": "list",
+          "kind": "list",
+          "method": "GET",
+          "path": "/system/tokens",
+          "roles": [
+            "system:admin"
+          ]
+        },
+        {
+          "name": "read",
+          "kind": "read",
+          "method": "GET",
+          "path": "/system/tokens/:id",
+          "roles": [
+            "system:admin"
+          ]
+        },
+        {
+          "name": "create",
+          "kind": "create",
+          "method": "POST",
+          "path": "/system/tokens",
+          "roles": [
+            "system:admin"
+          ]
+        },
+        {
+          "name": "update",
+          "kind": "update",
+          "method": "PUT",
+          "path": "/system/tokens/:id",
+          "roles": [
+            "system:admin"
+          ]
+        },
+        {
+          "name": "delete",
+          "kind": "delete",
+          "method": "DELETE",
+          "path": "/system/tokens/:id",
+          "roles": [
+            "system:admin"
+          ],
+          "target": [
+            "row"
+          ]
+        },
+        {
+          "name": "reissue",
+          "kind": "action",
+          "method": "POST",
+          "path": "/system/tokens/:id/reissue",
+          "roles": [
+            "system:admin"
+          ],
+          "label": "action.systemToken.reissue",
+          "target": [
+            "row"
+          ]
+        },
+        {
+          "name": "block",
+          "kind": "action",
+          "method": "POST",
+          "path": "/system/tokens/:id/block",
+          "roles": [
+            "system:admin"
+          ],
+          "label": "action.systemToken.block",
+          "target": [
+            "row"
+          ],
+          "input": {
+            "fields": [
+              {
+                "name": "reason",
+                "type": "string",
+                "widget": "textarea"
+              }
+            ]
+          }
+        },
+        {
+          "name": "unblock",
+          "kind": "action",
+          "method": "POST",
+          "path": "/system/tokens/:id/unblock",
+          "roles": [
+            "system:admin"
+          ],
+          "label": "action.systemToken.unblock",
+          "target": [
+            "row"
+          ]
+        }
+      ],
+      "fields": [
+        {
+          "name": "id",
+          "type": "string",
+          "readOnly": true
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "description",
+          "type": "string"
+        },
+        {
+          "name": "expiresAt",
+          "type": "datetime",
+          "required": true,
+          "form": {
+            "visibleOn": "create"
+          }
+        },
+        {
+          "name": "roles",
+          "type": "enum",
+          "multiple": true
+        },
+        {
+          "name": "version",
+          "type": "number",
+          "readOnly": true
+        }
+      ],
+      "group": "system",
+      "titleField": "name"
+    },
     {
       "name": "tenant",
       "path": "tenants",
@@ -198,6 +731,102 @@ export const mockControlManifest: Manifest = {
               {
                 "name": "profile",
                 "type": "enum",
+                "required": true
+              },
+              {
+                "name": "move",
+                "type": "boolean"
+              }
+            ]
+          }
+        },
+        {
+          "name": "exports_get",
+          "kind": "action",
+          "method": "GET",
+          "path": "/tenants/:id/exports",
+          "roles": [
+            "system:admin"
+          ],
+          "label": "action.tenant.exports_get",
+          "target": [
+            "row"
+          ]
+        },
+        {
+          "name": "exports_get_get",
+          "kind": "action",
+          "method": "GET",
+          "path": "/tenants/:id/exports/:package",
+          "roles": [
+            "system:admin"
+          ],
+          "label": "action.tenant.exports_get_get",
+          "target": [
+            "row"
+          ]
+        },
+        {
+          "name": "import",
+          "kind": "action",
+          "method": "POST",
+          "path": "/tenants/import",
+          "roles": [
+            "system:admin"
+          ],
+          "label": "action.tenant.import",
+          "target": [
+            "collection"
+          ],
+          "input": {
+            "fields": [
+              {
+                "name": "package",
+                "type": "string",
+                "required": true
+              },
+              {
+                "name": "name",
+                "type": "string"
+              },
+              {
+                "name": "slug",
+                "type": "string"
+              },
+              {
+                "name": "locator",
+                "type": "string"
+              },
+              {
+                "name": "founderPassword",
+                "type": "string",
+                "required": true
+              }
+            ]
+          }
+        },
+        {
+          "name": "move",
+          "kind": "action",
+          "method": "POST",
+          "path": "/tenants/:id/move",
+          "roles": [
+            "system:admin"
+          ],
+          "label": "action.tenant.move",
+          "target": [
+            "row"
+          ],
+          "input": {
+            "fields": [
+              {
+                "name": "destination",
+                "type": "string",
+                "required": true
+              },
+              {
+                "name": "package",
+                "type": "string",
                 "required": true
               }
             ]
@@ -395,10 +1024,13 @@ export const mockControlManifest: Manifest = {
           "type": "string",
           "validation": {
             "minLength": 1,
-            "maxLength": 100,
+            "maxLength": 56,
             "pattern": "^[a-z0-9_-]+$"
           },
-          "required": true
+          "required": true,
+          "form": {
+            "visibleOn": "create"
+          }
         },
         {
           "name": "strategy",
@@ -412,7 +1044,10 @@ export const mockControlManifest: Manifest = {
               "value": "container",
               "label": "enum.strategy.container"
             }
-          ]
+          ],
+          "form": {
+            "visibleOn": "create"
+          }
         },
         {
           "name": "engine",
@@ -422,15 +1057,20 @@ export const mockControlManifest: Manifest = {
               "value": "postgres",
               "label": "enum.engine.postgres"
             }
-          ]
+          ],
+          "form": {
+            "visibleOn": "create"
+          }
         },
         {
           "name": "locator",
           "type": "string",
           "validation": {
             "minLength": 1,
-            "maxLength": 63,
-            "pattern": "^[a-zA-Z0-9_]+$"
+            "maxLength": 63
+          },
+          "form": {
+            "visibleOn": "create"
           }
         },
         {
@@ -455,10 +1095,28 @@ export const mockControlManifest: Manifest = {
               "label": "enum.status.archived"
             },
             {
+              "value": "moving",
+              "label": "enum.status.moving"
+            },
+            {
+              "value": "moved",
+              "label": "enum.status.moved"
+            },
+            {
+              "value": "destroying",
+              "label": "enum.status.destroying"
+            },
+            {
               "value": "destroyed",
               "label": "enum.status.destroyed"
             }
-          ]
+          ],
+          "readOnly": true
+        },
+        {
+          "name": "movedTo",
+          "type": "string",
+          "readOnly": true
         },
         {
           "name": "config",
@@ -466,318 +1124,26 @@ export const mockControlManifest: Manifest = {
         },
         {
           "name": "createdAt",
-          "type": "string",
+          "type": "datetime",
           "readOnly": true
         },
         {
           "name": "updatedAt",
-          "type": "string",
+          "type": "datetime",
           "readOnly": true
         },
         {
           "name": "admin",
           "type": "json",
           "required": true,
-          "writeOnly": true
+          "writeOnly": true,
+          "form": {
+            "visibleOn": "create"
+          }
         }
       ],
       "group": "system",
       "titleField": "name"
-    },
-    {
-      "name": "systemAccessLog",
-      "path": "system/access-log",
-      "label": {
-        "singular": "res.systemAccessLog.singular",
-        "plural": "res.systemAccessLog.plural"
-      },
-      "capabilities": [
-        {
-          "name": "list",
-          "kind": "list",
-          "method": "GET",
-          "path": "/system/access-log",
-          "roles": [
-            "system:auditor",
-            "system:admin"
-          ]
-        }
-      ],
-      "fields": [
-        {
-          "name": "id",
-          "type": "string",
-          "readOnly": true
-        },
-        {
-          "name": "occurredAt",
-          "type": "datetime",
-          "readOnly": true
-        },
-        {
-          "name": "scope",
-          "type": "enum",
-          "enum": [
-            {
-              "value": "tenant",
-              "label": "enum.scope.tenant"
-            },
-            {
-              "value": "control",
-              "label": "enum.scope.control"
-            }
-          ],
-          "readOnly": true
-        },
-        {
-          "name": "event",
-          "type": "string",
-          "readOnly": true
-        },
-        {
-          "name": "outcome",
-          "type": "enum",
-          "enum": [
-            {
-              "value": "success",
-              "label": "enum.outcome.success"
-            },
-            {
-              "value": "failure",
-              "label": "enum.outcome.failure"
-            }
-          ],
-          "readOnly": true
-        },
-        {
-          "name": "code",
-          "type": "string",
-          "readOnly": true
-        },
-        {
-          "name": "subjectId",
-          "type": "string",
-          "readOnly": true
-        },
-        {
-          "name": "methods",
-          "type": "json",
-          "readOnly": true
-        },
-        {
-          "name": "provider",
-          "type": "string",
-          "readOnly": true
-        },
-        {
-          "name": "flowId",
-          "type": "string",
-          "readOnly": true
-        },
-        {
-          "name": "sid",
-          "type": "string",
-          "readOnly": true
-        },
-        {
-          "name": "ip",
-          "type": "string",
-          "readOnly": true
-        }
-      ],
-      "group": "system",
-      "titleField": "event",
-      "subtitleField": "occurredAt"
-    },
-    {
-      "name": "systemUser",
-      "path": "system/users",
-      "label": {
-        "singular": "res.systemUser.singular",
-        "plural": "res.systemUser.plural"
-      },
-      "capabilities": [
-        {
-          "name": "list",
-          "kind": "list",
-          "method": "GET",
-          "path": "/system/users",
-          "roles": [
-            "system:admin"
-          ]
-        },
-        {
-          "name": "read",
-          "kind": "read",
-          "method": "GET",
-          "path": "/system/users/:id",
-          "roles": [
-            "system:admin"
-          ]
-        },
-        {
-          "name": "create",
-          "kind": "create",
-          "method": "POST",
-          "path": "/system/users",
-          "roles": [
-            "system:admin"
-          ]
-        },
-        {
-          "name": "update",
-          "kind": "update",
-          "method": "PUT",
-          "path": "/system/users/:id",
-          "roles": [
-            "system:admin"
-          ]
-        },
-        {
-          "name": "delete",
-          "kind": "delete",
-          "method": "DELETE",
-          "path": "/system/users/:id",
-          "roles": [
-            "system:admin"
-          ],
-          "target": [
-            "row"
-          ]
-        },
-        {
-          "name": "block",
-          "kind": "action",
-          "method": "POST",
-          "path": "/system/users/:id/block",
-          "roles": [
-            "system:admin"
-          ],
-          "label": "action.systemUser.block",
-          "target": [
-            "row"
-          ],
-          "input": {
-            "fields": [
-              {
-                "name": "reason",
-                "type": "string",
-                "widget": "textarea"
-              }
-            ]
-          }
-        },
-        {
-          "name": "unblock",
-          "kind": "action",
-          "method": "POST",
-          "path": "/system/users/:id/unblock",
-          "roles": [
-            "system:admin"
-          ],
-          "label": "action.systemUser.unblock",
-          "target": [
-            "row"
-          ]
-        },
-        {
-          "name": "reset",
-          "kind": "action",
-          "method": "POST",
-          "path": "/system/users/:id/mfa/reset",
-          "roles": [
-            "system:admin"
-          ],
-          "label": "action.systemUser.reset",
-          "target": [
-            "row"
-          ]
-        }
-      ],
-      "fields": [
-        {
-          "name": "id",
-          "type": "string",
-          "readOnly": true
-        },
-        {
-          "name": "email",
-          "type": "string"
-        },
-        {
-          "name": "roles",
-          "type": "json"
-        },
-        {
-          "name": "blocked",
-          "type": "boolean",
-          "readOnly": true
-        },
-        {
-          "name": "blockedReason",
-          "type": "string",
-          "readOnly": true
-        },
-        {
-          "name": "blockedAt",
-          "type": "string",
-          "readOnly": true
-        },
-        {
-          "name": "mfaEnabled",
-          "type": "boolean",
-          "readOnly": true
-        },
-        {
-          "name": "version",
-          "type": "number",
-          "readOnly": true
-        },
-        {
-          "name": "createdAt",
-          "type": "string",
-          "readOnly": true
-        },
-        {
-          "name": "updatedAt",
-          "type": "string",
-          "readOnly": true
-        },
-        {
-          "name": "password",
-          "type": "string",
-          "writeOnly": true
-        }
-      ],
-      "group": "system",
-      "titleField": "email"
-    },
-    {
-      "name": "health",
-      "path": "health",
-      "label": {
-        "singular": "res.health.singular",
-        "plural": "res.health.plural"
-      },
-      "capabilities": [
-        {
-          "name": "list",
-          "kind": "list",
-          "method": "GET",
-          "path": "/health",
-          "roles": [
-            "public",
-            "system:admin"
-          ]
-        }
-      ],
-      "fields": [
-        {
-          "name": "ok",
-          "type": "boolean",
-          "readOnly": true
-        }
-      ]
     }
   ],
   "capabilities": [
@@ -871,6 +1237,10 @@ export const mockControlManifest: Manifest = {
           },
           {
             "name": "code",
+            "type": "string"
+          },
+          {
+            "name": "returnCode",
             "type": "string"
           }
         ]
@@ -1041,7 +1411,7 @@ export const mockControlManifest: Manifest = {
         "fields": [
           {
             "name": "allowed",
-            "type": "json",
+            "type": "enum",
             "required": true
           },
           {

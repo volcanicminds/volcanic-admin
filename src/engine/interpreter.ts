@@ -43,7 +43,9 @@ function resolveField(field: FieldSpec, enums: Manifest['enums']): ResolvedField
   if (field.type === 'enum') {
     options = field.enum ?? (field.enumRef ? enums[field.enumRef] : undefined)
   }
-  return { ...field, options }
+  // `form` on a resolved field is the entry of a view block, set by `buildFormSections`.
+  const { form, ...rest } = field
+  return { ...rest, options, ...(form?.visibleOn ? { settableOn: form.visibleOn } : {}) }
 }
 
 /** Table columns from the `list.table.columns` block, else derived from fields. */
@@ -159,7 +161,10 @@ function buildResourceModel(spec: ResourceSpec, manifest: Manifest): ResourceMod
   const fields = resolved.map((f) => {
     if (f.type === 'relation' && f.relation?.foreignKey) {
       const fk = resolvedByName.get(f.relation.foreignKey)
-      if (fk) return { ...f, readOnly: fk.readOnly ?? false, required: f.required || fk.required }
+      if (fk) {
+        const required = f.required || fk.required
+        return { ...f, readOnly: fk.readOnly ?? false, settableOn: fk.settableOn, required }
+      }
     }
     // Image/file fields with dedicated endpoints are edited out-of-band (their own
     // upload/remove routes, not the body), so an output-only schema must not render

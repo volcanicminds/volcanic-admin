@@ -34,7 +34,7 @@ import {
   toArray
 } from './taxonomy'
 
-export function TagsWidget({ field, value, onChange, disabled, t, control }: WidgetProps) {
+export function TagsWidget({ field, value, onChange, disabled, aria, t, control }: WidgetProps) {
   // Memoized: the `?? []` fallback would otherwise be a fresh array on every render
   // and invalidate every memo below it.
   const options = useMemo(() => field.options ?? [], [field.options])
@@ -121,6 +121,7 @@ export function TagsWidget({ field, value, onChange, disabled, t, control }: Wid
     <div className="space-y-2">
       <div ref={boxRef} className="relative flex gap-2">
         <Input
+          {...aria}
           className="flex-1"
           value={query}
           disabled={disabled}

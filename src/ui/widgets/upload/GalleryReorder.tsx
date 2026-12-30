@@ -21,6 +21,7 @@ import { Badge } from '@/ui/components/ui/badge'
 import { cn } from '@/lib/utils'
 import { interpolatePath } from '@/engine'
 import { ImagePreviewDialog } from '@/ui/components/ImagePreviewDialog'
+import { groupAria } from '../aria'
 import type { WidgetProps } from '../types'
 import { uploadFiles, sendJson, absoluteUrl, imagesFromClipboard } from './rest'
 import { prepareUploads } from './resize'
@@ -50,7 +51,7 @@ function normalize(v: unknown): GalleryItem[] {
     .sort((a, b) => a.position - b.position)
 }
 
-export function GalleryReorder({ field, value, onChange, disabled, t }: WidgetProps) {
+export function GalleryReorder({ field, value, onChange, disabled, aria, t }: WidgetProps) {
   const inputRef = useRef<HTMLInputElement>(null)
   const apiUrl = useApiUrl()
   const dataProvider = useDataProvider()
@@ -211,7 +212,7 @@ export function GalleryReorder({ field, value, onChange, disabled, t }: WidgetPr
   }
 
   return (
-    <div className="space-y-3" onPaste={onPaste}>
+    <div {...groupAria(aria)} className="space-y-3" onPaste={onPaste}>
       <input
         ref={inputRef}
         type="file"
@@ -286,11 +287,19 @@ export function GalleryReorder({ field, value, onChange, disabled, t }: WidgetPr
               <Input
                 defaultValue={it.altView ?? ''}
                 placeholder={t('upload.alt')}
+                aria-label={`${t('upload.alt')} ${i + 1}`}
                 disabled={disabled}
                 onBlur={(e) => saveAlt(i, e.target.value)}
               />
               <div className="flex items-center justify-end">
-                <Button type="button" size="icon" variant="ghost" disabled={disabled || busy} onClick={() => removeAt(i)}>
+                <Button
+                  type="button"
+                  size="icon"
+                  variant="ghost"
+                  aria-label={`${t('action.remove')} ${i + 1}`}
+                  disabled={disabled || busy}
+                  onClick={() => removeAt(i)}
+                >
                   <X className="text-destructive" />
                 </Button>
               </div>

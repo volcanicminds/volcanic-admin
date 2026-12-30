@@ -7,7 +7,7 @@
  * `capability.component` resolves to a custom component from the override
  * registry; otherwise a generic button runs the action via its real endpoint.
  */
-import { useState, type ComponentType } from 'react'
+import { useId, useState, type ComponentType } from 'react'
 import {
   Check,
   Archive,
@@ -78,6 +78,7 @@ function ActionInputDialog({
   onOpenChange: (v: boolean) => void
   t: TFunc
 }) {
+  const formId = useId()
   const [values, setValues] = useState<Rec>({})
   const fields = cap.input?.fields ?? []
   const missing = fields.some((f) => f.required && !values[f.name])
@@ -90,7 +91,9 @@ function ActionInputDialog({
         <div className="space-y-3">
           {fields.map((f) => {
             const set = (value: unknown) => setValues((v) => ({ ...v, [f.name]: value }))
+            const aria = { id: `${formId}${f.name}` }
             const common = {
+              ...aria,
               placeholder: f.placeholder ? t(f.placeholder) : undefined,
               value: values[f.name] ?? '',
               onChange: (e: { target: { value: string } }) => set(e.target.value)
@@ -100,16 +103,16 @@ function ActionInputDialog({
             const multiline = f.widget === 'textarea' || f.type === 'text' || f.type === 'textarea'
             return (
               <div key={f.name} className="space-y-1.5">
-                <Label>
+                <Label htmlFor={aria.id}>
                   {t(f.label ?? `field.${f.name}`)}
                   {f.required && <span className="ml-0.5 text-destructive">*</span>}
                 </Label>
                 {f.widget === 'password' ? (
                   <PasswordInput {...common} />
                 ) : field.type === 'date' || field.type === 'datetime' ? (
-                  <DateWidget field={field} value={values[f.name]} onChange={set} t={t} />
+                  <DateWidget aria={aria} field={field} value={values[f.name]} onChange={set} t={t} />
                 ) : field.type === 'boolean' ? (
-                  <BooleanWidget field={field} value={values[f.name]} onChange={set} t={t} />
+                  <BooleanWidget aria={aria} field={field} value={values[f.name]} onChange={set} t={t} />
                 ) : multiline ? (
                   <Textarea rows={3} {...common} />
                 ) : (

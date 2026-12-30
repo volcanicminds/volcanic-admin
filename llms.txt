@@ -99,10 +99,10 @@ npm i @volcanicminds/admin \
 | Export `./styles.css` | `dist/style.css`, the prebuilt sheet; import it once in a project without Tailwind |
 | Export `./tailwind-preset` | `tailwind-preset.js`, theme tokens included; a project with Tailwind uses it instead of `styles.css` |
 | Bin | `volcanic-admin-pull` (`scripts/pull-manifest.mjs`), see section 22 |
-| Shipped files | `dist`, `tailwind-preset.js`, `scripts`, `manifest.v2.schema.json`, `README.md` |
+| Shipped files | `dist`, `tailwind-preset.js`, `scripts`, `manifest.v2.schema.json`, `README.md`, `SECURITY.md`, `LICENSE` |
 
 Peer dependencies (the app provides one copy of each): `react` ^18.3.1, `react-dom` ^18.3.1,
-`react-router` ^7.1.1, `@refinedev/core` ^4.57.0, `@refinedev/react-router` ^1.0.1,
+`react-router` ^7.18.8, `@refinedev/core` ^4.57.0, `@refinedev/react-router` ^1.0.1,
 `@refinedev/react-hook-form` ^4.10.0, `react-hook-form` ^7.54.2. Optional peers, for the
 Tailwind preset only: `tailwindcss` ^3.4.17, `tailwindcss-animate` ^1.0.7,
 `@tailwindcss/typography` ^0.5.20. Bundled dependencies include
@@ -322,6 +322,7 @@ There is no login route and no second-factor route: a login is a flow. Plane def
 | `mfaSetup`, `mfaEnable` | `/auth/mfa/setup`, `/auth/mfa/enable` | `/system/auth/mfa/setup`, `/system/auth/mfa/enable` |
 | `mfaDisable` | `/auth/mfa/disable` | absent |
 | `changePassword`, `forgotPassword`, `resetPassword` | `/auth/change-password`, `/auth/forgot-password`, `/auth/reset-password` | absent |
+| `resendConfirmation` | `/auth/resend-confirmation` | absent |
 
 Flow calls are POST unless marked GET. A key absent on a plane is refused by the client with
 `code: 'ENDPOINT_NOT_AVAILABLE'` instead of being sent.
@@ -342,8 +343,17 @@ Flow calls are POST unless marked GET. A key absent on a plane is refused by the
    (`enrol` carries the `MfaSetup`: `qrCode`, `uri`, `secret`). Any other stage method ends in a
    "not supported" message.
 5. A `FlowOption.action` of type `redirect` or `post` sends the browser to an external provider.
-   The console records the method in `sessionStorage` before leaving and, when the provider
-   brings the browser back, resumes the flow with a step.
+   The console records the method in `sessionStorage` before leaving. The backend sends the browser
+   back to the plane's `returnUrl` with `?returnTo=<path>` when one was asked for and a one-time
+   `#returnCode=<code>` last in the fragment. `captureReturn(basename)` runs before the router reads
+   the address: it takes the code out, replaces the history entry with the page of `returnTo`
+   (`safePath`: this console's own paths only) and keeps `{ method, returnCode }` for `takeReturn()`,
+   which hands it over once. The login screen then calls `flowStep(method, { returnCode })`; a return
+   that failed carries no code and the step is made anyway, because its answer says why. A code in
+   a tab that asked for no provider is removed from the address and not used. The login screen drops
+   a `to` that `safePath` refuses, so a sign-in from such a link lands on the first page.
+   `IDP_RETURN_PENDING` is asked again up to five times, one second apart; `FLOW_CODE_INVALID` on a
+   return closes the flow and goes back to the first step.
 6. `flowCancel()` ends the flow in progress and never fails.
 
 The flow credential (`vf1.`) never travels in `Authorization`. In bearer mode it is held in
@@ -355,16 +365,23 @@ backend keeps it in an HttpOnly cookie. Flow requests are sent without the store
 
 A refused call throws an `Error` carrying `status`, `code` (the backend machine code, always
 present even when `HIDE_ERROR_DETAILS` strips the message), `remaining` (attempts left after a
-wrong code) and `retryAt` (when a refused send may be asked again). The login screen appends
-"N attempts left" (`login.error.remaining`, `{remaining}`) when `remaining > 0`.
+wrong code) and `retryAt` (the ISO instant from which the same request may be made again).
+`refusalText(t, failure, fallback)` words it for the login, the step-up dialog, the account page and
+the password reset: the text of a known code, then the project's `error.<CODE>`, then the backend's
+message, then the fallback. It appends "N attempts left" (`login.error.remaining`, `{remaining}`)
+when `remaining > 0`, and with `retryAt` the codes `AUTH_TOO_MANY_ATTEMPTS`,
+`FLOW_ATTEMPTS_EXHAUSTED` and `FLOW_SEND_LIMIT` say how long the wait is.
 
 `FLOW_ENDING_CODES` (exported) end the flow and send the screen back to its first step:
 `AUTH_INVALID_CREDENTIALS`, `AUTH_INPUT_INVALID`, `FLOW_REQUIRED`, `FLOW_EXPIRED`,
 `FLOW_ATTEMPTS_EXHAUSTED`, `FLOW_ENROLMENT_REFUSED`, `IDP_UNKNOWN_PROVIDER`, `IDP_UNAVAILABLE`,
 `IDP_RETURN_INVALID`, `IDP_DENIED`, `IDP_IDENTITY_NOT_LINKED`, `ACCOUNT_PENDING_APPROVAL`.
 A failed login is always `401 AUTH_INVALID_CREDENTIALS`; `PASSWORD_TO_BE_CHANGED` is shown as an
-expired password. Other mapped codes: `TENANT_NOT_FOUND`, `FLOW_CODE_INVALID`,
-`FLOW_CODE_EXPIRED`, `FLOW_SEND_LIMIT`, `FLOW_METHOD_NOT_ALLOWED`.
+expired password. An account never confirmed is refused like a wrong password, so on the tenant plane
+that refusal comes with a button that mails the confirmation again (`resendConfirmation`, the same
+answer for every address). Other mapped codes: `AUTH_TOO_MANY_ATTEMPTS`, `TENANT_NOT_FOUND`,
+`FLOW_CODE_INVALID`, `FLOW_CODE_EXPIRED`, `FLOW_SEND_LIMIT`, `FLOW_METHOD_NOT_ALLOWED`,
+`IDP_RETURN_PENDING`, `STEP_UP_NOT_AVAILABLE`, `MFA_SETUP_EXPIRED`.
 
 ### Cookie and bearer
 
@@ -377,7 +394,7 @@ expired password. Other mapped codes: `TENANT_NOT_FOUND`, `FLOW_CODE_INVALID`,
 
 Renewal: on a 401 the data provider, the manifest loader and the account calls renew once and
 send the request again; concurrent callers share one renewal. A 401 that is a flow refusal is
-not renewed.
+not renewed. When the answer of a renewal carries a new refresh token, it replaces the stored one.
 
 ### Step-up
 
@@ -395,6 +412,11 @@ in "sign in again".
 enables MFA (QR plus TOTP) or disables it (tenant plane), and lists the caller's sessions from
 `auth.endpoints.sessions` with a button to close one (`DELETE <sessions>/<sid>`). When the answer
 is not a list (a build without a session registry), the section hides.
+
+A password change ends every other session; its answer (`{ ok, token, refreshToken }`) carries the
+new values of this one, stored in bearer mode in place of the old. The TOTP secret stays on the
+server between the setup and the first code: `enableMfa(code)` sends the code alone, and
+`MFA_SETUP_EXPIRED` closes the setup on screen.
 
 ### Notices
 
@@ -424,8 +446,8 @@ page (`/notices` redirects), no pop-up, no error.
 
 `authClient` replaces the real client. It must implement `AuthClient`: `flowOptions`,
 `flowStart`, `flowStep`, `flowChallenge`, `flowCancel`, `stepUp`, `setupMfa`, `enableMfa`,
-`disableMfa`, `changePassword`, `forgotPassword`, `resetPassword`, `me`, `logout`, and optionally
-`renew`. Refine's `getPermissions` reads the roles from `me().roles`.
+`disableMfa`, `changePassword`, `forgotPassword`, `resetPassword`, `resendConfirmation`, `me`,
+`logout`, and optionally `renew`. Refine's `getPermissions` reads the roles from `me().roles`.
 
 ---
 
@@ -503,7 +525,8 @@ screen, `bulk` on the selection through `deleteMany`.
 |---|---|---|
 | `name`, `type` | `string`, `FieldType` | |
 | `label`, `help` | `I18nKey` | Default label key `field.<resource>.<field>`. |
-| `required`, `readOnly`, `writeOnly`, `nullable` | `boolean` | `readOnly` fields render disabled on edit, are absent from the create form and are not submitted; `writeOnly` (a password) is never read or listed and is excluded from columns and XLS. |
+| `required`, `readOnly`, `writeOnly`, `nullable` | `boolean` | `readOnly` fields render disabled on edit, are absent from the create form and are not submitted; `writeOnly` (a password) is never read or listed, is excluded from columns and XLS, and is left out of the body when it is blank. A blank `json` field is left out of a create and sent as `null` on edit. |
+| `form` | `{ visibleOn?: 'create' \| 'edit' }` | The only write that takes the field, read by the backend from the two request bodies. `ResolvedField.settableOn` in the model (a relation takes it from its `foreignKey`). |
 | `default` | `unknown` | Form seed. |
 | `enum`, `enumRef` | `EnumOption[]`, `string` | Inline options or a reference into `Manifest.enums`. |
 | `multiple` | `boolean` | The value holds several enum values (Postgres `text[]`, or any list of strings the backend describes): one badge per value, filtered with `arrayOverlaps`. With no `form.widget` the form uses `multiselect` when there are options and `tags` when there are none; an open list has no filter facet. |
@@ -631,7 +654,8 @@ sortable fields except `json`, `image`, `file`.
 
 `FormFieldSpec<F>`: `field: F`, `label?`, `widget?` (registry or built-in id, or `'auto'`),
 `colSpan?`, `colStart?` (1-based grid column to start at; wraps if taken), `rowSpan?`,
-`visibleOn?: 'create' | 'edit'`, `placeholder?`, `suggestions?: (string | number)[]` (for
+`visibleOn?: 'create' | 'edit'` (what is drawn, not what a write takes), `placeholder?`,
+`suggestions?: (string | number)[]` (for
 `combobox`), `rows?` (visible text rows of `textarea` and `richtext`), `maxRows?` (richtext
 height ceiling before internal scroll; defaults to `rows`, else 20, capped at 70vh),
 `toolbar?: RichTextAction[]`, `featureFrom?: F`, `freeText?: 'off' | 'verbatim' | 'slug'`.
@@ -668,8 +692,10 @@ export const overrides: ManifestOverrides<GeneratedFieldMap> = {
 
 Source: `src/ui/widgets/inputs.tsx` (`FieldInput`), `defaults.ts`, `upload/`, `richtext/`,
 `tags/`, `ReferenceSelect.tsx`. Widgets are controlled components receiving `WidgetProps`:
-`{ field: ResolvedField; value; onChange; disabled?; t; control? }` (`control` is the
-react-hook-form control, for widgets that also drive a sibling field).
+`{ field: ResolvedField; value; onChange; disabled?; aria?; t; control? }` (`control` is the
+react-hook-form control, for widgets that also drive a sibling field). `aria` (`id`, `aria-invalid`,
+`aria-describedby`) ties the control to its label, help and error: spread it on the element that
+takes the focus, or `groupAria(aria)` on the wrapper of several controls.
 
 Selection order in `FieldInput`:
 1. A registered `widget` component whose id is `field.form.widget`.
@@ -709,7 +735,7 @@ Type defaults:
 | `email`, `url`, `string`, `uuid` | Input |
 
 Validation rules come from `required` and `validation` (required, min, max, minLength, maxLength,
-pattern). Upload widgets call `image.endpoints` through the data provider's `custom()`
+pattern); a field drawn read-only has none. Upload widgets call `image.endpoints` through the data provider's `custom()`
 (multipart, files under the `files` field) and apply `image.resize` before sending.
 
 Register a custom widget and reference it from a form entry:
@@ -717,8 +743,8 @@ Register a custom widget and reference it from a form entry:
 ```tsx
 import type { WidgetProps } from '@volcanicminds/admin'
 
-function RatingWidget({ value, onChange, disabled }: WidgetProps) {
-  return <input type="range" min={0} max={5} value={value ?? 0} disabled={disabled} onChange={(e) => onChange(Number(e.target.value))} />
+function RatingWidget({ value, onChange, disabled, aria }: WidgetProps) {
+  return <input {...aria} type="range" min={0} max={5} value={value ?? 0} disabled={disabled} onChange={(e) => onChange(Number(e.target.value))} />
 }
 // <VolcanicAdmin overrides={{ widget: { rating: RatingWidget } }} ... />
 // overrides: form.groups[].fields: [{ field: 'rating', widget: 'rating' }]
@@ -898,6 +924,15 @@ route enforces its own gate.
 - `readOnly` fields render disabled on edit, are left off the create form and are never submitted; image and file fields with their own
   `endpoints` are managed out of band and left out of the body. A relation inherits writability
   and `required` from its `foreignKey`, which is what gets submitted.
+- A field only one of the two writes takes (`settableOn`) is sent by that one alone: on edit a
+  create-only field is drawn read-only, on create an edit-only field is not drawn. Clone and the XLS
+  import follow the same rule.
+- A numeric read-only `version` of the record goes back with every edit as its condition; the
+  backend answers 409 `VERSION_CONFLICT` when somebody changed the record since the form was filled,
+  and the form stays open with what was written. An update body that does not accept `version`
+  (`additionalProperties: false`) needs the field left out of the response.
+- The record pages are mounted again when the id in the address changes, overrides included: no
+  state of one record reaches the next.
 - Server errors keep the user on the form with a banner; an invalid submit scrolls to the first error.
 - Leaving a dirty form opens the `UnsavedChangesGuard` modal.
 - Clone opens the create form seeded with the record's writable values (relations as foreign

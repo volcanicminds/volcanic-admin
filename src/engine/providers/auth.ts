@@ -10,6 +10,13 @@ import type { AuthProvider } from '@refinedev/core'
 import type { AuthMode } from './data.js'
 import type { AuthClient, AuthData, FlowAnswer } from '../auth/client.js'
 import { tokenStore } from '../auth/tokenStore.js'
+import { refusalText } from '../auth/refusals.js'
+import { takeReturn } from '../auth/returnCode.js'
+import { translate } from '../i18n.js'
+import { classifyBackendError } from './errors.js'
+
+/** How long a provider's return may lag behind the step that follows it, in tries one second apart. */
+const RETURN_TRIES = 5
 
 export interface VolcanicAuthOptions {
   client: AuthClient
@@ -20,6 +27,14 @@ export interface VolcanicAuthOptions {
    * evidence that settles it.
    */
   onBearerDetected?: () => void
+}
+
+/** Why a change of password was refused. The backend answers a wrong current password with a bare 403. */
+function passwordRefusal(e: any): string {
+  const status = e?.statusCode ?? e?.status
+  if (status === 403 && !e?.code) return translate('account.password.error.current')
+  const known = classifyBackendError(status ?? 0, { code: e?.code, message: e?.message })
+  return refusalText(translate, { code: e?.code, retryAt: e?.retryAt }, known.message ?? translate(known.messageKey))
 }
 
 export function createVolcanicAuthProvider({
@@ -57,12 +72,25 @@ export function createVolcanicAuthProvider({
     if (data.refreshToken) tokenStore.setRefresh(data.refreshToken)
   }
 
+  // A step that overtakes the provider's own arrival is refused with IDP_RETURN_PENDING, and made
+  // again: here and not in the screen, so a wait that ends well never shows as a failure.
+  const step = async (method: string, input: Record<string, unknown>, action?: 'enrol'): Promise<FlowAnswer> => {
+    for (let attempt = 1; ; attempt++) {
+      try {
+        return await client.flowStep(method, input, action)
+      } catch (e: any) {
+        if (e?.code !== 'IDP_RETURN_PENDING' || attempt === RETURN_TRIES) throw e
+        await new Promise((resolve) => setTimeout(resolve, 1000))
+      }
+    }
+  }
+
   return {
     login: async (params: any) => {
       try {
         const { flow, method, action, redirectTo = '/', ...input } = params ?? {}
         const answer: FlowAnswer =
-          flow === 'step' ? await client.flowStep(method, input, action) : await client.flowStart(method, input)
+          flow === 'step' ? await step(method, input, action) : await client.flowStart(method, input)
         if (answer.pending) return { success: true, pending: answer.pending }
         storeAuth(answer.session)
         return { success: true, redirectTo }
@@ -90,6 +118,8 @@ export function createVolcanicAuthProvider({
     logout: async () => {
       await client.logout()
       tokenStore.clear()
+      // A provider's return this page never used, because a session was already open, is over too.
+      takeReturn()
       return { success: true, redirectTo: '/login' }
     },
 
@@ -128,17 +158,28 @@ export function createVolcanicAuthProvider({
     updatePassword: async (params: any) => {
       try {
         const me = await client.me()
-        await client.changePassword(
+        const session = await client.changePassword(
           me?.email,
           params.oldPassword,
           params.password,
           params.confirmPassword ?? params.password
         )
+        // The change ends the values held until now. No values in the answer means there is nothing
+        // to keep (cookie mode, or a session that ended with the change), and nothing to clear.
+        if (session?.token) tokenStore.set(session.token)
+        if (session?.refreshToken) tokenStore.setRefresh(session.refreshToken)
         return { success: true }
       } catch (e: any) {
+        // Refine shows the two as the title and the text of a notification, so both are worded here.
         return {
           success: false,
-          error: { name: 'UpdatePasswordError', message: e?.message ?? 'Change failed' }
+          error: {
+            name: translate('account.password.error.title'),
+            message: passwordRefusal(e),
+            statusCode: e?.statusCode ?? e?.status,
+            code: e?.code,
+            retryAt: e?.retryAt
+          }
         }
       }
     },

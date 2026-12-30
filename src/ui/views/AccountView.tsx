@@ -7,7 +7,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { useDataProvider, useGetIdentity, useUpdatePassword } from '@refinedev/core'
 import { toast } from 'sonner'
 import { ShieldCheck, ShieldOff, Sun, Moon, Monitor } from 'lucide-react'
-import { useAuthClient, useModel, useT } from '@/engine'
+import { useAuthClient, useModel, useT, refusalText } from '@/engine'
 import type { MfaSetup } from '@/engine'
 import { ConfirmDialog } from '@/ui/components/ConfirmDialog'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/ui/components/ui/table'
@@ -103,6 +103,7 @@ export function AccountView() {
             setOldPassword('')
             setPassword('')
             setConfirm('')
+            toast.success(t('account.password.done'))
           }
         }
       }
@@ -114,7 +115,7 @@ export function AccountView() {
     try {
       setSetup(await client.setupMfa())
     } catch (e: any) {
-      toast.error(e?.message ?? t('account.mfa.error.start'))
+      toast.error(refusalText(t, e, t('account.mfa.error.start')))
     } finally {
       setMfaBusy(false)
     }
@@ -124,13 +125,19 @@ export function AccountView() {
     if (!setup) return
     setMfaBusy(true)
     try {
-      await client.enableMfa(setup.secret, code)
+      await client.enableMfa(code)
       setMfaEnabled(true)
       setSetup(null)
       setCode('')
       toast.success(t('account.mfa.enabledToast'))
     } catch (e: any) {
-      toast.error(e?.message ?? t('account.mfa.error.code'))
+      // A wrong code is the one refusal of this route the backend answers without a code of its own.
+      toast.error(refusalText(t, e?.code || !e?.status ? e : undefined, t('account.mfa.error.code')))
+      // The secret on screen is no longer the one the server waits for.
+      if (e?.code === 'MFA_SETUP_EXPIRED') {
+        setSetup(null)
+        setCode('')
+      }
     } finally {
       setMfaBusy(false)
     }
@@ -143,7 +150,7 @@ export function AccountView() {
       setMfaEnabled(false)
       toast.success(t('account.mfa.disabledToast'))
     } catch (e: any) {
-      toast.error(e?.message ?? t('account.mfa.error.disable'))
+      toast.error(refusalText(t, e, t('account.mfa.error.disable')))
     } finally {
       setMfaBusy(false)
     }

@@ -255,17 +255,21 @@ export const catalogPlugin = defineAdminPlugin({
 ### 3.1 Custom field widget
 
 A widget renders one field. It receives `WidgetProps` (`value`, `onChange`, `field`, `t`,
-`disabled`) and is registered under the id referenced from a form view entry
+`disabled`, `aria`) and is registered under the id referenced from a form view entry
 (`resources[name].form.groups[].fields[].widget`).
 
-```tsx
-import type { WidgetProps } from '@volcanicminds/admin'
+`aria` ties the control to the label, the help and the error the form draws around it: spread it on
+the element that takes the focus (`<input {...aria} />`), or pass it through `groupAria` when the
+widget is made of several controls. A widget that ignores it has no name for a screen reader.
 
-export function RatingWidget({ value, onChange, disabled }: WidgetProps) {
+```tsx
+import { groupAria, type WidgetProps } from '@volcanicminds/admin'
+
+export function RatingWidget({ value, onChange, disabled, aria }: WidgetProps) {
   return (
-    <div className="flex gap-1">
+    <div className="flex gap-1" {...groupAria(aria)}>
       {[1, 2, 3, 4, 5].map((n) => (
-        <button key={n} type="button" disabled={disabled} onClick={() => onChange(n)}>
+        <button key={n} type="button" aria-label={`${n}`} disabled={disabled} onClick={() => onChange(n)}>
           {n <= Number(value ?? 0) ? '★' : '☆'}
         </button>
       ))}
@@ -285,7 +289,10 @@ variant.
   `enum`. Declare the enum on the field (`user.fields.roles = { type: 'enum', enum: [{value:'admin',label:'role.admin'}] }`)
   and pick the widget in the form entry: `{ field: 'roles', widget: 'multiselect' }`.
 - **`visibleOn`**: a form-entry prop, `'create' | 'edit'`, restricts a field to one form mode
-  (omitted = both). e.g. `{ field: 'password', visibleOn: 'create' }` hides it when editing.
+  (omitted = both). e.g. `{ field: 'password', visibleOn: 'create' }` hides it when editing. It
+  says what is drawn; what a write takes is the backend's to say, field by field
+  (`fields[].form.visibleOn` in the manifest): a field only the creation takes is drawn read-only
+  when editing, whatever the form says, and never sent.
 
 ### 3.2 Custom view
 
@@ -516,9 +523,17 @@ The first screen draws what `flow/options` offers (password, a code by email, on
 external provider); every later screen draws the stage the backend owes next: a TOTP code, an email
 code with its resend, a forced TOTP enrolment. The labels are this console's `login.*` keys; a
 provider button reads `login.provider.<key>`, so a project names its providers in `dictionaries`
-(`'login.provider.acme-sso': 'Acme SSO'`). An external provider takes the page away and sends it
-back to the identity provider's `returnUrl`: point it at a URL of this console, which resumes the
-flow with a step on arrival.
+(`'login.provider.acme-sso': 'Acme SSO'`).
+
+An external provider takes the page away, and the backend sends the browser back to the `returnUrl`
+of the plane with a one-time `returnCode` at the end of the fragment: point `returnUrl` at any URL
+of this console. On arrival the console takes the code out of the address (history included), puts
+back the page the person was going to and makes the step that opens the session. The code works only
+in the tab the sign-in started from; one that arrives in any other is removed and not used.
+
+A sign-in refused with the generic answer offers to mail the confirmation of the account again,
+because the backend does not say that an account is unconfirmed. A refusal that carries `retryAt`
+tells how long the wait is.
 
 ### 4.2 Plane and tenant
 

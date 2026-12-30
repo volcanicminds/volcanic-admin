@@ -8,9 +8,10 @@ import { stepUpRequired, type AuthMode } from '../providers/http.js'
 import { tokenStore } from './tokenStore.js'
 import { PLANE_ENDPOINTS, type Plane } from './endpoints.js'
 
+/** A session as the backend answers it: the two values in bearer mode, `null` in cookie mode. */
 export interface AuthData {
-  token?: string
-  refreshToken?: string
+  token?: string | null
+  refreshToken?: string | null
   [key: string]: unknown
 }
 
@@ -112,15 +113,22 @@ export interface AuthClient {
   stepUp(method: string, input?: Record<string, unknown>): Promise<FlowAnswer>
   /** Account management: need a complete session. */
   setupMfa(): Promise<MfaSetup>
-  enableMfa(secret: string, code: string): Promise<unknown>
+  /** The first code of the secret `setupMfa` left on the server. */
+  enableMfa(code: string): Promise<unknown>
   disableMfa(): Promise<unknown>
+  /**
+   * Ends every other session and answers the new values of this one, which replace those held:
+   * the old ones are refused from then on.
+   */
   changePassword(
     email: string,
     oldPassword: string,
     newPassword1: string,
     newPassword2: string
-  ): Promise<unknown>
+  ): Promise<AuthData | undefined>
   forgotPassword(email: string): Promise<unknown>
+  /** Mails the confirmation of an account again. The answer is the same for every address. */
+  resendConfirmation(email: string): Promise<unknown>
   /** `code` is the reset token from the email link; the backend re-checks that the two passwords match. */
   resetPassword(code: string, newPassword1: string, newPassword2: string): Promise<unknown>
   me(): Promise<any>
@@ -281,6 +289,8 @@ export function createVolcanicAuthClient(opts: VolcanicAuthClientOptions): AuthC
         const data = await call(ep.refresh, { body: { token, refreshToken }, anonymous: true })
         if (!data?.token) return false
         tokenStore.set(data.token)
+        // A renewal may replace the refresh token too, and the one it replaces is spent.
+        if (data.refreshToken) tokenStore.setRefresh(data.refreshToken)
         return true
       }
       // Cookie mode: the refresh token is an httpOnly cookie limited to this route, and the
@@ -325,7 +335,7 @@ export function createVolcanicAuthClient(opts: VolcanicAuthClientOptions): AuthC
       await call(ep.flowCancel, { body: flow ? { flow } : {}, anonymous: true }).catch(() => undefined)
     },
     setupMfa: () => call(ep.mfaSetup, { body: {}, renewable: true }),
-    enableMfa: (secret, code) => call(ep.mfaEnable, { body: { secret, token: code }, renewable: true }),
+    enableMfa: (code) => call(ep.mfaEnable, { body: { token: code }, renewable: true }),
     disableMfa: () => call(ep.mfaDisable, { body: {}, renewable: true }),
     changePassword: (email, oldPassword, newPassword1, newPassword2) =>
       call(ep.changePassword, {
@@ -333,6 +343,7 @@ export function createVolcanicAuthClient(opts: VolcanicAuthClientOptions): AuthC
         renewable: true
       }),
     forgotPassword: (email) => call(ep.forgotPassword, { body: { email }, anonymous: true }),
+    resendConfirmation: (email) => call(ep.resendConfirmation, { body: { email }, anonymous: true }),
     resetPassword: (code, newPassword1, newPassword2) =>
       call(ep.resetPassword, { body: { code, newPassword1, newPassword2 }, anonymous: true }),
     me: () => call(ep.me, { method: 'GET', renewable: true }),

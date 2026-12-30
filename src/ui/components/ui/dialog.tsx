@@ -1,6 +1,7 @@
 import * as React from 'react'
 import * as DialogPrimitive from '@radix-ui/react-dialog'
 import { X } from 'lucide-react'
+import { useT } from '@/engine'
 import { cn } from '@/lib/utils'
 
 const Dialog = DialogPrimitive.Root
@@ -23,28 +24,58 @@ const DialogOverlay = React.forwardRef<
 ))
 DialogOverlay.displayName = DialogPrimitive.Overlay.displayName
 
+/** Where the focus goes back to: a menu item is gone by then, so the button that opened its menu. */
+function focusTarget(active: Element | null): HTMLElement | null {
+  const menu = active?.closest('[role="menu"]')
+  const trigger = menu ? document.getElementById(menu.getAttribute('aria-labelledby') ?? '') : active
+  return trigger instanceof HTMLElement && trigger !== document.body ? trigger : null
+}
+
+/**
+ * Remembers who had the focus when the dialog opened. Radix gives it back to a `DialogTrigger`, and
+ * the dialogs opened by state have none. Read while the content is drawn for the first time: an
+ * `autoFocus` field has taken the focus before any effect runs.
+ */
+function FocusOrigin({ origin }: { origin: React.MutableRefObject<HTMLElement | null> }) {
+  React.useState(() => {
+    origin.current = focusTarget(document.activeElement)
+  })
+  return null
+}
+
 const DialogContent = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content>
->(({ className, children, ...props }, ref) => (
-  <DialogPortal>
-    <DialogOverlay />
-    <DialogPrimitive.Content
-      ref={ref}
-      className={cn(
-        'fixed left-[50%] top-[50%] z-50 grid w-full max-w-lg translate-x-[-50%] translate-y-[-50%] gap-4 border bg-background p-6 shadow-lg duration-200 sm:rounded-lg',
-        className
-      )}
-      {...props}
-    >
-      {children}
-      <DialogPrimitive.Close className="absolute right-4 top-4 rounded-sm opacity-70 transition-opacity hover:opacity-100 focus:outline-none">
-        <X className="h-4 w-4" />
-        <span className="sr-only">Close</span>
-      </DialogPrimitive.Close>
-    </DialogPrimitive.Content>
-  </DialogPortal>
-))
+>(({ className, children, onCloseAutoFocus, ...props }, ref) => {
+  const t = useT()
+  const origin = React.useRef<HTMLElement | null>(null)
+  return (
+    <DialogPortal>
+      <DialogOverlay />
+      <DialogPrimitive.Content
+        ref={ref}
+        className={cn(
+          'fixed left-[50%] top-[50%] z-50 grid w-full max-w-lg translate-x-[-50%] translate-y-[-50%] gap-4 border bg-background p-6 shadow-lg duration-200 sm:rounded-lg',
+          className
+        )}
+        onCloseAutoFocus={(event) => {
+          onCloseAutoFocus?.(event)
+          if (event.defaultPrevented || !origin.current?.isConnected) return
+          event.preventDefault()
+          origin.current.focus()
+        }}
+        {...props}
+      >
+        <FocusOrigin origin={origin} />
+        {children}
+        <DialogPrimitive.Close className="absolute right-3 top-3 flex h-6 w-6 items-center justify-center rounded-sm opacity-70 transition-opacity hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          <X className="h-4 w-4" />
+          <span className="sr-only">{t('action.close')}</span>
+        </DialogPrimitive.Close>
+      </DialogPrimitive.Content>
+    </DialogPortal>
+  )
+})
 DialogContent.displayName = DialogPrimitive.Content.displayName
 
 const DialogHeader = ({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) => (

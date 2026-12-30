@@ -7,7 +7,8 @@
  * Every page element carries a per-resource `key`: sibling routes render the
  * same component type in the same slot, so without it React reconciles them as
  * one instance and the previous resource's state (filters, sort, search) is
- * carried over to the next list.
+ * carried over to the next list. The record pages add the record's id, for the same
+ * reason: following a link from one record to another must not keep the first one's state.
  */
 import { Route, useParams } from 'react-router'
 import type { ReactNode } from 'react'
@@ -41,14 +42,24 @@ function EditPage({ model }: { model: ResourceModel }) {
   const t = useT()
   const { id } = useParams()
   const Override = useOverride(model, 'edit')
-  if (Override) return <Override model={model} id={id} />
+  if (Override) return <Override key={id} model={model} id={id} />
   // After saving an edit, stay on the record (its detail view) instead of the list.
-  return <AutoForm model={model} action="edit" id={id} redirect="show" title={t(model.spec.label.singular)} />
+  return (
+    <AutoForm
+      key={id}
+      model={model}
+      action="edit"
+      id={id}
+      redirect="show"
+      title={t(model.spec.label.singular)}
+    />
+  )
 }
 
 function ShowPage({ model }: { model: ResourceModel }) {
+  const { id } = useParams()
   const Override = useOverride(model, 'show')
-  return Override ? <Override model={model} /> : <ShowView model={model} />
+  return Override ? <Override key={id} model={model} /> : <ShowView key={id} model={model} />
 }
 
 function SingletonPage({ model }: { model: ResourceModel }) {

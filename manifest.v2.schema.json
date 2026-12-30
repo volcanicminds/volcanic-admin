@@ -291,6 +291,11 @@
         "required": { "type": "boolean" },
         "readOnly": { "type": "boolean" },
         "writeOnly": { "type": "boolean" },
+        "form": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": { "visibleOn": { "enum": ["create", "edit"] } }
+        },
         "nullable": { "type": "boolean" },
         "default": {},
         "help": { "$ref": "#/$defs/I18nKey" },

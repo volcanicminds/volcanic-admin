@@ -90,6 +90,28 @@ describe('interpretManifest: field resolution', () => {
     expect(r.field('brand')?.readOnly).toBe(true)
   })
 
+  it('says which of the two writes takes a field, on the relation of its foreign key too', () => {
+    const r = modelOf(
+      resource({
+        name: 'cars',
+        fields: [
+          { name: 'plate', type: 'string', form: { visibleOn: 'create' } },
+          { name: 'notes', type: 'string' },
+          { name: 'brand', type: 'relation', readOnly: true, relation: { resource: 'brands', foreignKey: 'brandId' } },
+          { name: 'brandId', type: 'uuid', form: { visibleOn: 'edit' } }
+        ],
+        form: { groups: [{ name: 'main', fields: [{ field: 'plate', colSpan: 2 }, { field: 'notes' }] }] }
+      })
+    )
+    expect(r.field('plate')).toMatchObject({ settableOn: 'create' })
+    // `form` is the entry of a view block: the field's own rule must not read as "hide it".
+    expect(r.field('plate')?.form).toBeUndefined()
+    expect(r.field('notes')?.settableOn).toBeUndefined()
+    expect(r.field('brand')).toMatchObject({ settableOn: 'edit', readOnly: false })
+    expect(r.formSections[0].fields[0]).toMatchObject({ settableOn: 'create', form: { colSpan: 2 } })
+    expect(r.formSections[0].fields[0].form?.visibleOn).toBeUndefined()
+  })
+
   it('leaves a relation untouched when its foreign key is not a field', () => {
     const brand: FieldSpec = { name: 'brand', type: 'relation', readOnly: true, relation: { resource: 'brands', foreignKey: 'brandId' } }
     const r = modelOf(resource({ name: 'cars', fields: [brand] }))

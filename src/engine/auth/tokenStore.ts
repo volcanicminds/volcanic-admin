@@ -24,7 +24,8 @@ export const tokenStore = {
 
   /**
    * The method whose provider the browser was sent to. Set before leaving, read once when the
-   * console loads again: it is what tells a return from a provider apart from any other visit.
+   * console loads again (`captureReturn`): it is what tells a return from a provider apart from any
+   * other visit.
    */
   getResume: () => sessionStorage.getItem(RESUME_KEY) ?? undefined,
   setResume: (method?: string) => setOrRemove(sessionStorage, RESUME_KEY, method),

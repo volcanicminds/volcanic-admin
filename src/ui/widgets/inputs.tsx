@@ -25,10 +25,12 @@ import type { ResolvedField, ValidationSpec } from '@/engine'
 import { fromLocalInput, toLocalInput } from './datetime'
 import { ReferenceSelect } from './ReferenceSelect'
 import { TagsWidget } from './tags'
+import { fieldAria, groupAria } from './aria'
 import type { WidgetProps } from './types'
 
-function TextWidget({ field, value, onChange, disabled, t }: WidgetProps) {
+function TextWidget({ field, value, onChange, disabled, aria, t }: WidgetProps) {
   const common = {
+    ...aria,
     value: value ?? '',
     disabled,
     placeholder: field.form?.placeholder ? t(field.form.placeholder) : undefined,
@@ -57,7 +59,7 @@ function parseIntInput(raw: string): number | null {
 // corrupting the value; a text input avoids that entirely. A local string mirror
 // lets the user type intermediate states (a trailing `.`, an empty field) while
 // the parsed number is what flows out via onChange.
-function NumberWidget({ field, value, onChange, disabled, t }: WidgetProps) {
+function NumberWidget({ field, value, onChange, disabled, aria, t }: WidgetProps) {
   const isInt = field.type === 'integer'
   const [text, setText] = useState<string>(value == null ? '' : String(value))
   const [focused, setFocused] = useState(false)
@@ -80,6 +82,7 @@ function NumberWidget({ field, value, onChange, disabled, t }: WidgetProps) {
 
   return (
     <Input
+      {...aria}
       type="text"
       inputMode={isInt ? 'numeric' : 'decimal'}
       value={text}
@@ -95,7 +98,7 @@ function NumberWidget({ field, value, onChange, disabled, t }: WidgetProps) {
 /** Editable select: a free-text input styled like the Select trigger, with a
  *  chevron that drops the predefined `field.form.suggestions` — pick one or type
  *  a custom value. Integer fields accept digits only (no decimal separator). */
-function ComboboxWidget({ field, value, onChange, disabled, t }: WidgetProps) {
+function ComboboxWidget({ field, value, onChange, disabled, aria, t }: WidgetProps) {
   const suggestions = field.form?.suggestions ?? []
   const isInt = field.type === 'integer'
   const isNum = isInt || field.type === 'number'
@@ -138,6 +141,7 @@ function ComboboxWidget({ field, value, onChange, disabled, t }: WidgetProps) {
   return (
     <div ref={ref} className="relative">
       <Input
+        {...aria}
         type="text"
         inputMode={isNum ? 'numeric' : undefined}
         className={hasList ? 'pr-9' : undefined}
@@ -193,9 +197,10 @@ function ComboboxWidget({ field, value, onChange, disabled, t }: WidgetProps) {
   )
 }
 
-function TextareaWidget({ field, value, onChange, disabled, t }: WidgetProps) {
+function TextareaWidget({ field, value, onChange, disabled, aria, t }: WidgetProps) {
   return (
     <Textarea
+      {...aria}
       value={value ?? ''}
       disabled={disabled}
       placeholder={field.form?.placeholder ? t(field.form.placeholder) : undefined}
@@ -205,23 +210,23 @@ function TextareaWidget({ field, value, onChange, disabled, t }: WidgetProps) {
   )
 }
 
-export function BooleanWidget({ value, onChange, disabled }: WidgetProps) {
+export function BooleanWidget({ value, onChange, disabled, aria }: WidgetProps) {
   return (
     <div className="flex h-9 items-center">
-      <Switch checked={Boolean(value)} onCheckedChange={onChange} disabled={disabled} />
+      <Switch {...aria} checked={Boolean(value)} onCheckedChange={onChange} disabled={disabled} />
     </div>
   )
 }
 
 /** Multi-select for an array-valued field (e.g. roles). Options come from `field.options`
  *  (so declare the field as `enum` + `form.widget: 'multiselect'`). Value is a string[]. */
-function MultiSelectWidget({ field, value, onChange, disabled, t }: WidgetProps) {
+function MultiSelectWidget({ field, value, onChange, disabled, aria, t }: WidgetProps) {
   const options = field.options ?? []
   const selected: string[] = Array.isArray(value) ? value.map(String) : value ? [String(value)] : []
   const toggle = (v: string) =>
     onChange(selected.includes(v) ? selected.filter((x) => x !== v) : [...selected, v])
   return (
-    <div className="flex flex-col gap-2">
+    <div {...groupAria(aria)} className="flex flex-col gap-2">
       {options.map((opt) => (
         <label key={opt.value} className="flex items-center gap-2 text-sm">
           <input
@@ -238,7 +243,7 @@ function MultiSelectWidget({ field, value, onChange, disabled, t }: WidgetProps)
   )
 }
 
-function EnumWidget({ field, value, onChange, disabled, t }: WidgetProps) {
+function EnumWidget({ field, value, onChange, disabled, aria, t }: WidgetProps) {
   const options = field.options ?? []
   return (
     <Select
@@ -246,7 +251,7 @@ function EnumWidget({ field, value, onChange, disabled, t }: WidgetProps) {
       onValueChange={onChange}
       disabled={disabled}
     >
-      <SelectTrigger>
+      <SelectTrigger {...aria}>
         <SelectValue placeholder="—" />
       </SelectTrigger>
       <SelectContent>
@@ -260,10 +265,11 @@ function EnumWidget({ field, value, onChange, disabled, t }: WidgetProps) {
   )
 }
 
-export function DateWidget({ field, value, onChange, disabled }: WidgetProps) {
+export function DateWidget({ field, value, onChange, disabled, aria }: WidgetProps) {
   if (field.type === 'datetime') {
     return (
       <Input
+        {...aria}
         type="datetime-local"
         value={toLocalInput(value)}
         disabled={disabled}
@@ -272,13 +278,14 @@ export function DateWidget({ field, value, onChange, disabled }: WidgetProps) {
     )
   }
   const v = value && typeof value === 'string' ? value.slice(0, 10) : ''
-  return <Input type="date" value={v} disabled={disabled} onChange={(e) => onChange(e.target.value)} />
+  return <Input {...aria} type="date" value={v} disabled={disabled} onChange={(e) => onChange(e.target.value)} />
 }
 
-function JsonWidget({ value, onChange, disabled }: WidgetProps) {
+function JsonWidget({ value, onChange, disabled, aria }: WidgetProps) {
   const text = typeof value === 'string' ? value : JSON.stringify(value ?? null, null, 2)
   return (
     <Textarea
+      {...aria}
       className="font-mono text-xs"
       rows={8}
       value={text}
@@ -344,9 +351,11 @@ function pickWidget(field: ResolvedField): (props: WidgetProps) => JSX.Element {
   }
 }
 
-function toRules(field: ResolvedField) {
+/** A read-only field has no rules: nobody could correct it, and it is not in the body. */
+export function toRules(field: ResolvedField): Record<string, unknown> {
   const v: ValidationSpec = field.validation ?? {}
   const rules: Record<string, unknown> = {}
+  if (field.readOnly) return rules
   if (field.required || v.required) rules.required = 'validation.required'
   if (v.min != null) rules.min = { value: v.min, message: `≥ ${v.min}` }
   if (v.max != null) rules.max = { value: v.max, message: `≤ ${v.max}` }
@@ -357,6 +366,8 @@ function toRules(field: ResolvedField) {
 }
 
 export interface FieldInputProps {
+  /** The id of the control, for the `htmlFor` of its label. The label's own id is `<id>-label`. */
+  id?: string
   field: ResolvedField
   control: Control
   t: WidgetProps['t']
@@ -378,9 +389,9 @@ export function fieldSeed(field: ResolvedField): unknown {
 }
 
 /**
- * An untouched/cleared select or date input holds `''`, which is a valid value for
+ * An untouched/cleared select, date or JSON input holds `''`, which is a valid value for
  * a text field ('' IS how you clear one) but not for these types: no enum admits
- * '' and no date parses it, so the server rejects the whole save. Send `null`
+ * '', no date parses it and no object is one, so the server rejects the whole save. Send `null`
  * ("no value") instead. Text/number widgets are untouched (a number widget already
  * emits null when emptied). The form and the action dialog both send through this.
  *
@@ -397,10 +408,10 @@ export function emptyToNull(field: ResolvedField, value: unknown): unknown {
     return value === '' || value == null ? [] : [value]
   }
   if (value !== '') return value
-  return field.type === 'enum' || field.type === 'date' || field.type === 'datetime' ? null : value
+  return ['enum', 'date', 'datetime', 'json'].includes(field.type) ? null : value
 }
 
-export function FieldInput({ field, control, t }: FieldInputProps) {
+export function FieldInput({ id, field, control, t }: FieldInputProps) {
   const registry = useRegistry()
   const disabled = Boolean(field.readOnly)
 
@@ -420,6 +431,9 @@ export function FieldInput({ field, control, t }: FieldInputProps) {
             ? registry.resolve('widget', 'rich-text')
             : undefined
         const Widget = custom ?? builtin ?? typeDefault ?? pickWidget(field)
+        const aria = id
+          ? fieldAria(id, { help: Boolean(field.help), error: Boolean(fieldState.error) })
+          : undefined
         // On error, outline the actual control (input/textarea/select trigger) so
         // the invalid field is visually obvious, not just the helper text below.
         return (
@@ -435,12 +449,19 @@ export function FieldInput({ field, control, t }: FieldInputProps) {
               value={rhf.value}
               onChange={rhf.onChange}
               disabled={disabled}
+              aria={aria}
               t={t}
               control={control}
             />
-            {field.help && <p className="text-xs text-muted-foreground">{t(field.help)}</p>}
+            {field.help && (
+              <p id={id && `${id}-help`} className="text-xs text-muted-foreground">
+                {t(field.help)}
+              </p>
+            )}
             {fieldState.error && (
-              <p className="text-xs text-destructive">{t(String(fieldState.error.message))}</p>
+              <p id={id && `${id}-error`} className="text-xs text-destructive">
+                {t(String(fieldState.error.message))}
+              </p>
             )}
           </div>
         )

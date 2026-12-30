@@ -31,6 +31,7 @@ import {
   createVolcanicDataProvider,
   createVolcanicAuthProvider,
   createVolcanicAuthClient,
+  captureReturn,
   AuthClientProvider,
   createApiRequest,
   createStepUpBroker,
@@ -533,6 +534,8 @@ const CONTROL_BUILTIN_OVERRIDES: ManifestOverrides = {
 }
 
 export function VolcanicAdmin(props: VolcanicAdminProps) {
+  // Before the router below reads the address: a provider's return leaves a one-time code in it.
+  useState(() => captureReturn(props.basename))
   const apiUrl = props.apiUrl ?? API_FALLBACK
   const plugins = props.plugins ?? []
   const plane: Plane = props.plane ?? 'tenant'

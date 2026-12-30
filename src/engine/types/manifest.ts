@@ -597,6 +597,10 @@ export interface FieldSpec {
   /** Write-only (present in the write body, never read/listed) — e.g. password.
    *  Excluded from table columns and bulk export/import. */
   writeOnly?: boolean
+  /** The only write body that takes the field, when the other one does not: a create-only field is
+   *  shown and not editable on edit, an edit-only one is not asked on create. A view block may
+   *  narrow this with its own `visibleOn`, never widen it. */
+  form?: { visibleOn?: 'create' | 'edit' }
   nullable?: boolean
   default?: unknown
   help?: I18nKey

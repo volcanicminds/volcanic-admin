@@ -161,6 +161,7 @@ interface FieldSpec {
   label?: I18nKey
   required?: boolean; readOnly?: boolean; nullable?: boolean; default?: unknown; help?: I18nKey
   writeOnly?: boolean          // in the write body, never read/listed (e.g. password)
+  form?: { visibleOn?: 'create' | 'edit' }  // the only write that takes the field, from the two bodies
   enum?: EnumOption[]; enumRef?: string
   multiple?: boolean           // several enum values in an array column (e.g. Postgres text[])
   relation?: { resource: string; titleField?: string; kind?: RelationKind; foreignKey?: string }  // kind/fk: only via override (schema-only)

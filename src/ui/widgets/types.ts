@@ -1,11 +1,17 @@
 import type { Control } from 'react-hook-form'
 import type { ResolvedField } from '@/engine'
+import type { FieldAria } from './aria'
 
 export interface WidgetProps {
   field: ResolvedField
   value: any
   onChange: (value: any) => void
   disabled?: boolean
+  /**
+   * Ties the control to its label, help and error: spread on the element that takes the focus, or
+   * passed through `groupAria` by a widget made of several. Absent where no label is drawn.
+   */
+  aria?: FieldAria
   /** translate function (manifest i18n keys). */
   t: (key?: string, vars?: Record<string, string | number>) => string
   /**

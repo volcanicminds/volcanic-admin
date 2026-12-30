@@ -2,7 +2,7 @@
 import { useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { toast } from 'sonner'
-import { useAuthClient, useT } from '@/engine'
+import { useAuthClient, useT, refusalText } from '@/engine'
 import { Button } from '@/ui/components/ui/button'
 import { Label } from '@/ui/components/ui/label'
 import { PasswordInput } from '@/ui/components/ui/password-input'
@@ -33,7 +33,7 @@ export function ResetPasswordView() {
       toast.success(t('reset.done'))
       navigate('/login')
     } catch (err: any) {
-      setError(err?.message ?? t('reset.failed'))
+      setError(refusalText(t, err, t('reset.failed')))
     } finally {
       setLoading(false)
     }
@@ -59,7 +59,11 @@ export function ResetPasswordView() {
                 <Label htmlFor="pw2">{t('password.confirm')}</Label>
                 <PasswordInput id="pw2" value={confirm} onChange={(e) => setConfirm(e.target.value)} />
               </div>
-              {error && <p className="text-sm text-destructive">{error}</p>}
+              {error && (
+                <p role="alert" className="text-sm text-destructive">
+                  {error}
+                </p>
+              )}
               <Button type="submit" className="w-full" disabled={loading || !password}>
                 {loading ? '…' : t('password.update')}
               </Button>

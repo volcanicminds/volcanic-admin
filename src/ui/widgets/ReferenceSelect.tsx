@@ -6,7 +6,7 @@ import { useList } from '@refinedev/core'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/ui/components/ui/select'
 import type { WidgetProps } from './types'
 
-export function ReferenceSelect({ field, value, onChange, disabled }: WidgetProps) {
+export function ReferenceSelect({ field, value, onChange, disabled, aria }: WidgetProps) {
   const relation = field.relation
   const titleField = relation?.titleField ?? 'name'
 
@@ -30,7 +30,7 @@ export function ReferenceSelect({ field, value, onChange, disabled }: WidgetProp
       onValueChange={(v) => onChange(v)}
       disabled={disabled || isLoading}
     >
-      <SelectTrigger>
+      <SelectTrigger {...aria}>
         <SelectValue placeholder={isLoading ? '…' : '—'} />
       </SelectTrigger>
       <SelectContent>

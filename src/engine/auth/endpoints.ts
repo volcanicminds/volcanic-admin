@@ -28,6 +28,7 @@ export const PLANE_ENDPOINTS: Record<Plane, Readonly<Record<string, string>>> = 
     logout: '/auth/logout',
     refresh: '/auth/refresh-token',
     changePassword: '/auth/change-password',
+    resendConfirmation: '/auth/resend-confirmation',
     forgotPassword: '/auth/forgot-password',
     resetPassword: '/auth/reset-password',
     mfaSetup: '/auth/mfa/setup',

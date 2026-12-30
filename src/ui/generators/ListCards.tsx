@@ -168,12 +168,26 @@ export function ListCards({
           <div className="flex gap-1" onClick={(e) => e.stopPropagation()}>
             <RowActions model={model} record={record} t={t} inline={3} variant="secondary" className="h-7 w-7" />
             {canEdit && (
-              <Button size="icon" variant="secondary" className="h-7 w-7" onClick={() => onEdit(record.id)}>
+              <Button
+                size="icon"
+                variant="secondary"
+                className="h-7 w-7"
+                title={t('action.edit')}
+                aria-label={t('action.edit')}
+                onClick={() => onEdit(record.id)}
+              >
                 <Pencil />
               </Button>
             )}
             {canDelete && (
-              <Button size="icon" variant="secondary" className="h-7 w-7" onClick={() => onDelete(record.id)}>
+              <Button
+                size="icon"
+                variant="secondary"
+                className="h-7 w-7"
+                title={t('action.delete')}
+                aria-label={t('action.delete')}
+                onClick={() => onDelete(record.id)}
+              >
                 <Trash2 className="text-destructive" />
               </Button>
             )}

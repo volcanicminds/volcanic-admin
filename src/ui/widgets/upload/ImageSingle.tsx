@@ -20,11 +20,12 @@ import { Input } from '@/ui/components/ui/input'
 import { cn } from '@/lib/utils'
 import { interpolatePath } from '@/engine'
 import { ImagePreviewDialog } from '@/ui/components/ImagePreviewDialog'
+import { groupAria } from '../aria'
 import type { WidgetProps } from '../types'
 import { uploadFiles, sendJson, absoluteUrl, imagesFromClipboard } from './rest'
 import { prepareUploads } from './resize'
 
-export function ImageSingle({ field, value, onChange, disabled, t, control }: WidgetProps) {
+export function ImageSingle({ field, value, onChange, disabled, aria, t, control }: WidgetProps) {
   const inputRef = useRef<HTMLInputElement>(null)
   const apiUrl = useApiUrl()
   const dataProvider = useDataProvider()
@@ -117,7 +118,7 @@ export function ImageSingle({ field, value, onChange, disabled, t, control }: Wi
   }
 
   return (
-    <div className="space-y-2" onPaste={onPaste}>
+    <div {...groupAria(aria)} className="space-y-2" onPaste={onPaste}>
       <div
         tabIndex={disabled ? -1 : 0}
         onDragOver={(e) => {
@@ -189,6 +190,7 @@ export function ImageSingle({ field, value, onChange, disabled, t, control }: Wi
             <Input
               value={alt.value ?? ''}
               placeholder={t('upload.alt')}
+              aria-label={t('upload.alt')}
               disabled={disabled}
               onChange={(e) => alt.onChange(e.target.value)}
             />

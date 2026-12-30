@@ -10,7 +10,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useGetIdentity, useLogout } from '@refinedev/core'
 import { ShieldCheck } from 'lucide-react'
-import { useAuthClient, useT, adoptStepUp, FLOW_ENDING_CODES } from '@/engine'
+import { useAuthClient, useT, adoptStepUp, refusalText, FLOW_ENDING_CODES } from '@/engine'
 import type { FlowAnswer, FlowOption, FlowPending, StepUpBroker } from '@/engine'
 import { Button } from '@/ui/components/ui/button'
 import { Input } from '@/ui/components/ui/input'
@@ -19,19 +19,6 @@ import { PasswordInput } from '@/ui/components/ui/password-input'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/ui/components/ui/dialog'
 
 const otpClass = 'text-center font-mono text-xl tracking-[0.4em]'
-
-// A refusal code and the key that says it. A code missing here shows the backend's message.
-const ERROR_KEYS: Record<string, string> = {
-  AUTH_INVALID_CREDENTIALS: 'error.invalidCredentials',
-  STEP_UP_NOT_AVAILABLE: 'stepUp.error.notAvailable',
-  FLOW_CODE_INVALID: 'login.error.codeInvalid',
-  FLOW_CODE_EXPIRED: 'login.error.codeExpired',
-  FLOW_SEND_LIMIT: 'login.error.sendLimit',
-  FLOW_ATTEMPTS_EXHAUSTED: 'login.error.attemptsExhausted',
-  FLOW_EXPIRED: 'login.error.flowExpired',
-  FLOW_REQUIRED: 'login.error.flowExpired',
-  FLOW_METHOD_NOT_ALLOWED: 'login.error.methodNotAllowed'
-}
 
 /** The stages this dialog draws: a code, never an enrolment (a session that owed one is not open). */
 const drawn = (o: FlowOption) => (o.id === 'totp' || o.id === 'email-otp') && !o.enrol
@@ -107,13 +94,7 @@ export function StepUpDialog({ broker }: { broker: StepUpBroker }) {
       setChosen(null)
       setCode('')
     }
-    const key = e?.code ? ERROR_KEYS[e.code] : undefined
-    const text = key ? t(key) : (e?.message ?? t('error.generic'))
-    setError(
-      typeof e?.remaining === 'number' && e.remaining > 0
-        ? `${text} ${t('login.error.remaining', { remaining: e.remaining })}`
-        : text
-    )
+    setError(refusalText(t, e, t('error.generic')))
   }
 
   /** One request of the flow, and what the dialog does with its answer. */
@@ -182,7 +163,11 @@ export function StepUpDialog({ broker }: { broker: StepUpBroker }) {
     }
   }
 
-  const errorLine = error && <p className="text-sm text-destructive">{error}</p>
+  const errorLine = error && (
+    <p role="alert" className="text-sm text-destructive">
+      {error}
+    </p>
+  )
 
   const cancel = (
     <Button type="button" variant="outline" disabled={busy} onClick={() => finish(false)}>

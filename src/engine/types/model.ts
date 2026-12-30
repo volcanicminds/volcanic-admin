@@ -17,9 +17,14 @@ import type {
   ActionKind
 } from './manifest.js'
 
-export interface ResolvedField extends FieldSpec {
+export interface ResolvedField extends Omit<FieldSpec, 'form'> {
   /** Enum options resolved from inline `enum` or `enumRef`. */
   options?: EnumOption[]
+  /**
+   * The only write that takes the field (the manifest's field-level `form.visibleOn`); unset when
+   * both do. Apart from `form.visibleOn`, which is what a view block chose to draw.
+   */
+  settableOn?: 'create' | 'edit'
   /** Resolved form presentation (set on the per-form-entry clone). */
   form?: FieldFormSpec
 }
