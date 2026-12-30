@@ -147,6 +147,9 @@ export const mockManifest: Manifest = {
         { name: 'create', kind: 'create', method: 'POST',   path: '/vehicles',     roles: ['admin'] },
         { name: 'update', kind: 'update', method: 'PUT',    path: '/vehicles/:id', roles: ['admin'] },
         { name: 'delete', kind: 'delete', method: 'DELETE', path: '/vehicles/:id', roles: ['admin'], target: ['row', 'bulk'] },
+        // The routes of the images, as the backend describes them: the gallery calls them.
+        { name: 'images', kind: 'action', method: 'POST', path: '/vehicles/:id/images', roles: ['admin'] },
+        { name: 'reorder', kind: 'action', method: 'PUT', path: '/vehicles/:id/images/reorder', roles: ['admin'] },
         {
           name: 'publish',
           kind: 'action',

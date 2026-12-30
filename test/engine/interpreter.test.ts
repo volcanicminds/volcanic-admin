@@ -396,6 +396,31 @@ describe('interpretManifest: capabilities', () => {
     expect(r.actions.map((a) => a.name)).toEqual(['publish'])
   })
 
+  it('hides the routes an upload widget already calls, whatever their params are called', () => {
+    const images = {
+      name: 'images',
+      type: 'image',
+      image: {
+        endpoints: {
+          upload: { method: 'POST', path: '/cars/:id/images' },
+          remove: { method: 'DELETE', path: '/cars/:id/images/:imageId' }
+        }
+      }
+    } as FieldSpec
+    const capabilities = [
+      cap('action', { name: 'addImages', path: '/cars/:carId/images' }),
+      cap('action', { name: 'removeImage', method: 'DELETE', path: '/cars/:id/images/:image' }),
+      cap('action', { name: 'listImages', method: 'GET', path: '/cars/:id/images' }),
+      cap('action', { name: 'publish', path: '/cars/:id/publish' })
+    ]
+    const actions = (fields: FieldSpec[], caps = capabilities) =>
+      names(modelOf(resource({ name: 'car', capabilities: caps, fields })).actions)
+    expect(actions([images])).toEqual(['listImages', 'publish'])
+    expect(actions([])).toEqual(['addImages', 'removeImage', 'listImages', 'publish'])
+    // A target is the project asking for the button by name.
+    expect(actions([images], [{ ...capabilities[0], target: ['row'] }])).toEqual(['addImages'])
+  })
+
   it('places the delete capability at its targets, one row when it names none', () => {
     const at = (target?: Array<'row' | 'bulk'>) => {
       const r = modelOf(resource({ name: 'r', capabilities: [cap('list'), cap('delete', { target })] }))

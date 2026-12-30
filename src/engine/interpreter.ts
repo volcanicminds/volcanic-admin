@@ -8,7 +8,9 @@
  * resource fields (schema order). Field refs that don't resolve are skipped.
  */
 import type {
+  CapabilitySpec,
   DashboardSpec,
+  EndpointSpec,
   Manifest,
   ResourceSpec,
   FieldSpec,
@@ -231,8 +233,22 @@ function buildResourceModel(spec: ResourceSpec, manifest: Manifest): ResourceMod
     hasShow,
     detail: opensInEdit ? 'edit' : hasShow ? 'show' : undefined,
     roles: (action) => crud(action)?.roles,
-    actions: caps.filter((c) => c.kind === 'action' && c.enabled !== false)
+    actions: caps.filter((c) => c.kind === 'action' && c.enabled !== false && !drivenByWidget(c, fields))
   }
+}
+
+/** One route, whatever its params are called: `/x/:id/images` and `/x/:vehicleId/images/`. */
+const routeKey = ({ method, path }: EndpointSpec) =>
+  `${method.toUpperCase()} ${path.replace(/:[A-Za-z_]\w*/g, ':').replace(/\/+$/, '')}`
+
+/**
+ * The upload widget of a field already calls this route, with a file the action runner has no way
+ * to send. A `target` is the project asking for the button by name, and it keeps it.
+ */
+function drivenByWidget(action: CapabilitySpec, fields: ResolvedField[]): boolean {
+  if (action.target) return false
+  const key = routeKey(action)
+  return fields.some((f) => Object.values(f.image?.endpoints ?? {}).some((e) => e && routeKey(e) === key))
 }
 
 const CHART_TYPES = ['enum', 'boolean', 'date', 'datetime']

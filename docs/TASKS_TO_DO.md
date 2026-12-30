@@ -1,6 +1,6 @@
 # volcanic-admin, operational plan
 
-Last updated: 30 December 2026, 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 2.8, 3.1, 3.2 and 3.3 closed, 1.1 done but for TypeScript 7; 28 December 2026, phase 3 from the code review; 2 December 2026, plan created.
+Last updated: 30 December 2026, 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 2.8, 2.9, 3.1, 3.2 and 3.3 closed, 1.1 done but for TypeScript 7; 28 December 2026, phase 3 from the code review; 2 December 2026, plan created.
 
 ## Context
 
@@ -89,9 +89,14 @@ that project, not here.
     Observed in Chrome on the demo: a brand renamed in its form appears in the log as
     `admin@acme.example`, with the instant and `Name: ALFA ROMEO → ALFA ROMEO SPA`; 375 px without
     page scroll, console clean. Backend: 3 e2e tests on Postgres 18; admin: 453 tests.
-- [ ] **2.9 Hide the capabilities a widget already drives.** The upload and attachment routes an
+- [x] **2.9 Hide the capabilities a widget already drives.** The upload and attachment routes an
   image widget calls appear as row actions too, and consumers exclude them by hand.
   Verification: a resource with an image widget shows no upload row action without exclusions.
+  - 30 December 2026: an action on a route that `image.endpoints` of a field already names is left
+    out of the buttons, whatever its params are called; one with a `target` of its own stays.
+    Observed in Chrome on the vehicles of the demo, whose manifest now describes the image routes as
+    a backend does: Publish, Archive, Edit and Delete on the row, no upload and no reorder, with no
+    exclusion written.
 - [ ] **2.10 Status transitions declared once.** A block naming the status field and its
   transitions generates the row and bulk actions with their `visibleWhen`, in place of method,
   path, roles and enum repeated on every resource; the `status-workflow` component of

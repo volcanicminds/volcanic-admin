@@ -552,7 +552,8 @@ infers only `string`, `integer`, `number`, `boolean`, `date`, `datetime`, `enum`
 `ImageSpec`: `multiple?`, `ordered?`, `fit?: 'cover' | 'contain'` (contain for logos),
 `cover?: 'first' | 'flag'`, `altField?` (default `'altView'`), `accept?: string[]`, `maxSize?`
 (bytes, checked after resize), `resize?: ImageResizeSpec`, `storage?: 'folder' | 's3' | string`,
-`endpoints?: { upload?, reorder?, update?, remove? }`, each `{ method, path }`.
+`endpoints?: { upload?, reorder?, update?, remove? }`, each `{ method, path }`. An action capability
+on one of these routes is not offered as a button, unless it declares a `target`.
 
 `ImageResizeSpec` (client-side downscale before upload, a convenience and not an enforcement):
 `enabled?`, `format?: 'webp' | 'jpg' | 'png'` (default webp), `width?`, `height?`, `quality?`
